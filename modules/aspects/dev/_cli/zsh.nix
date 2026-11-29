@@ -103,13 +103,13 @@ in {
         # The *.old aliases keep the pre-nh commands as a fallback.
         nixu = "nice -n 19 nh os switch"; # 'nh' from programs.nh; NH_FLAKE points at ~/dotfiles
         nixuo = "nice -n 19 nh os switch -- --option substituters 'https://cache.nixos.org https://nix-community.cachix.org'"; # offline/outside - skip local cache
-        nixU = "nice -n 19 nh os switch --update"; # also updates all flake inputs first
-        nixUo = "nice -n 19 nh os switch --update -- --option substituters 'https://cache.nixos.org https://nix-community.cachix.org'"; # outside network
+        nixU = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixu"; # also updates every pin first
+        nixUo = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixuo"; # outside network
         "nixu.old" = "sudo nice -n 19 nixos-rebuild switch --flake $HOME/dotfiles"; # 'sudo' and 'nixos-rebuild' assumed in PATH
         "nixuo.old" = "sudo nice -n 19 nixos-rebuild switch --flake $HOME/dotfiles --option substituters 'https://cache.nixos.org https://nix-community.cachix.org'"; # offline/outside - skip local cache
-        # flake update as the user: a root-owned flake.lock cannot be committed
-        "nixU.old" = "nix flake update --flake $HOME/dotfiles && nixu.old"; # 'nix', and 'nixu.old' alias
-        "nixUo.old" = "nix flake update --flake $HOME/dotfiles && nixuo.old"; # 'nix', and 'nixuo.old' alias - outside network
+        # pin update as the user: a root-owned lock cannot be committed
+        "nixU.old" = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixu.old"; # 'nix', and 'nixu.old' alias
+        "nixUo.old" = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixuo.old"; # 'nix', and 'nixuo.old' alias - outside network
 
         nixa = "nixe && nixu"; # Uses aliases
         nixA = "nixe && nixU"; # Uses aliases

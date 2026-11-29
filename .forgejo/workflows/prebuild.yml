@@ -1,4 +1,4 @@
-# Nightly cache warm-up: update the flake inputs and the custom-packaged
+# Nightly cache warm-up: update the tack pins and the custom-packaged
 # versions (scripts/update-versions.sh), build every host's system closure on
 # mininixos (the runner hands builds to the host nix-daemon, whose
 # post-build-hook uploads them to ncps) and commit the new lock and pins to
@@ -6,7 +6,7 @@
 # hit.
 #
 # Repository secrets: SECRETS_DEPLOY_KEY (read-only deploy key of the
-# secrets repository, a flake input fetched over ssh), BOT_SIGNING_KEY
+# secrets repository, a pin fetched over ssh), BOT_SIGNING_KEY
 # (the agent account's SSH signing key, so the lock commit is verified),
 # MULTICA_SERVER (URL of the server whose release the multica pin follows)
 # and GH_API_TOKEN (a GitHub token with read access to public repositories).
@@ -70,9 +70,12 @@ jobs:
         env:
           TOKEN: ${{ secrets.GH_API_TOKEN }}
 
-      - name: Update the flake inputs
+      # tack reads the token from nix.conf only when told to.
+      - name: Update the pins
         working-directory: repo
-        run: nix flake update
+        env:
+          TACK_NIX_CONF_TOKENS: "1"
+        run: nix develop --command tack update
 
       # A package whose update or build fails keeps its previous pin; the run
       # still builds and lands the rest, and fails at the end.
@@ -81,6 +84,7 @@ jobs:
         env:
           MULTICA_SERVER: ${{ secrets.MULTICA_SERVER }}
           GH_API_TOKEN: ${{ secrets.GH_API_TOKEN }}
+          TACK_NIX_CONF_TOKENS: "1"
         run: |
           if ! nix develop --command ./scripts/update-versions.sh --nightly all; then
             touch ../versions-failed
@@ -102,13 +106,13 @@ jobs:
       - name: Commit the lock and the pins to main
         working-directory: repo
         run: |
-          files="flake.lock flake.nix modules/aspects/_overlays"
+          files=".tack/pins.lock.json .tack/pins.toml modules/aspects/_overlays"
           if git diff --quiet -- $files; then
             echo "inputs and pins already current, nothing to commit"
             exit 0
           fi
           msg="chore(flake): update inputs"
-          if ! git diff --quiet -- flake.nix modules/aspects/_overlays; then
+          if ! git diff --quiet -- .tack/pins.toml modules/aspects/_overlays; then
             msg="chore(flake): update inputs and custom package versions"
           fi
           git config user.name agent

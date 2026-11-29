@@ -7,7 +7,7 @@ Defined in `modules/aspects/dev/_cli/zsh.nix`. `nh` reads the flake path from
 
 ```bash
 nixu    # nh os switch (build as user through nix-daemon, sudo only to activate)
-nixU    # nh os switch --update (updates every flake input first)
+nixU    # tack update, then nh os switch (updates every pin first)
 nixuo   # nixu with only the public caches (outside the home network)
 nixe    # $EDITOR ~/dotfiles
 hmu     # nh home switch -b backup

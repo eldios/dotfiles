@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Update the custom-packaged versions in this repo: overlay pins (version +
-# hashes) and tag-pinned flake inputs. Each package updates atomically, hash
+# hashes) and tag-following tack pins. Each package updates atomically, hash
 # by hash: everything discovered is written to disk immediately, so a failing
 # step never invalidates the hashes already computed.
 #
@@ -25,7 +25,7 @@ case ${1:-} in
 esac
 TARGET="${1:-all}"
 # Everything an update writes: restored as a whole when a nightly one fails.
-PINNED=(modules/aspects/_overlays flake.nix flake.lock)
+PINNED=(modules/aspects/_overlays .tack/pins.toml .tack/pins.lock.json)
 FAILED=()
 
 HOST="lele8845ace" # any host: the package set is the same on all of them
@@ -173,28 +173,31 @@ update_multica() {
   verify multica-desktop
 }
 
+locked_tag() { jq -r --arg p "$1" '.[$p].tag' .tack/pins.lock.json; } # pin -> tag
+
+# A pin that follows release tags (tag = "v{version}" in pins.toml): tack
+# picks the newest tag and locks it.
+update_tag_pin() { # pin package-attr
+  local cur
+  cur=$(locked_tag "$1")
+  if [[ $CHECK == 1 ]]; then
+    tack look "$1"
+    return 0
+  fi
+  tack update "$1" >/dev/null
+  report "$cur" "$(locked_tag "$1")" || return 0
+  log "pin re-locked"
+  verify "$2"
+}
+
 update_omarchy() {
-  PKG=omarchy f=flake.nix
-  local cur tag
-  cur=$(grep -oP 'github:omacom/omarchy/\K[^"]+' "$f")
-  tag=$(gh_latest_release omacom/omarchy)
-  report "$cur" "$tag" || return 0
-  replace "$f" "github:omacom/omarchy/$cur" "github:omacom/omarchy/$tag"
-  nix flake update omarchy-quattro >/dev/null
-  log "input re-locked"
-  verify quickshell
+  PKG=omarchy
+  update_tag_pin omarchy-quattro quickshell
 }
 
 update_vm_curator() {
-  PKG=vm-curator f=flake.nix
-  local cur tag
-  cur=$(grep -oP 'github:mroboff/vm-curator/\K[^"]+' "$f")
-  tag=$(gh_latest_release mroboff/vm-curator)
-  report "$cur" "$tag" || return 0
-  replace "$f" "github:mroboff/vm-curator/$cur" "github:mroboff/vm-curator/$tag"
-  nix flake update vm-curator >/dev/null
-  log "input re-locked"
-  verify vm-curator
+  PKG=vm-curator
+  update_tag_pin vm-curator vm-curator
 }
 
 run() {
@@ -226,7 +229,7 @@ update() { # package
   if [[ $rc != 0 ]]; then
     rm -rf modules/aspects/_overlays
     cp -a "$snap/_overlays" modules/aspects/
-    cp -a "$snap/flake.nix" "$snap/flake.lock" .
+    cp -a "$snap/pins.toml" "$snap/pins.lock.json" .tack/
     FAILED+=("$1")
     PKG=$1 log "update failed, previous pin kept"
   fi

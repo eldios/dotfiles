@@ -9,7 +9,7 @@
 # Generic: resolves the JWE by hostname and takes the root LUKS mapper name
 # from the host's `luksRoot` declaration in hosts.nix. Self-activates only
 # once the JWE exists in the secrets input (no-op before
-# `nix flake update secrets`).
+# `tack update secrets`).
 #
 # Networking is STATIC in initrd (eno0 reuses br0's static address). DHCP/DNS
 # proved too volatile: leases and `.lan` records drift, so the boot couldn't
