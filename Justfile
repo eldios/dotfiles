@@ -31,11 +31,11 @@ prebuild ref="main":
 # Format nix files with the flake formatter (alejandra reads stdin when
 # given no path, so the tree is passed explicitly)
 fmt:
-    nix fmt -- .
+    nix fmt -- --exclude ./.tack .
 
 # Check formatting without writing anything
 fmt-check:
-    nix fmt -- --check .
+    nix fmt -- --check --exclude ./.tack .
 
 # Lint the repo scripts
 lint:

@@ -24,6 +24,7 @@ in {
           just
           python3
           shellcheck
+          inputs.tack.packages.${system}.default
         ];
       };
     }

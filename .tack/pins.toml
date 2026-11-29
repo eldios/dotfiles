@@ -1,0 +1,172 @@
+# tack pins
+# edit by hand or with tack add / rm / alias
+# nix reads pins.lock.json
+# this file drives tack update
+
+# shorturl schemes
+# scheme rest expands rest into {path}
+[shorturls]
+# gh = "github:{path}"
+
+# all_follow maps input names at every depth to the top-level pin they follow
+# opt out per-input with exclude_follow, scope with flake: or tack:
+[all_follow]
+# Inputs without a follow of their own track nixos-unstable upstream, so they
+# share the unstable pin; disko, home-manager, sops-nix and zen-browser name
+# the stable pin themselves.
+nixpkgs = "nixpkgs-unstable"
+systems = "default"
+flake-parts = "flake-parts"
+flake-utils = "flake-utils"
+# nixpkgs = "nixpkgs"
+# nixpkgs = ["nixpkgs-stable", "nixpkgs-unstable"]
+
+# recursively omit selected upstream inputs from every top-level pin
+[omit_inputs]
+names = ["flake-compat"]
+# names = ["flake-compat", "tack:cachix"]
+
+# signers name the public keys pins can require, as an ssh key line, an
+# armored pgp key, a file under .tack holding either, or an array of those.
+# `tack signer add <name> --github <user>` fills one in from GitHub
+[signers]
+# alice = "ssh-ed25519 AAAA..."
+
+# default fetch_mode for fetch pins ("eval" or "build")
+# [tack]
+# fetch_mode = "build"
+# type = "fetch"
+
+# inputs.<name> fields
+#   url             required, shorturl ok, ?rev=<sha> pins an exact commit
+#   type            flake (default), fetch, or fixed, overrides [tack] type
+#   flake           legacy false means type = "fetch"
+#   follows         { child = "pin" } immediate-input override map, or a
+#                   "pin/input" string in place of every other field to make
+#                   this pin that input
+#   exclude_follow  all_follow names to skip, flake:/tack: scoped or *
+#   omit_inputs     upstream input names to omit recursively for this pin
+#   keep_inputs     omitted input names to allow recursively for this pin
+#   dir             subdir holding flake.nix
+#   submodules      fetch git submodules
+#   unpack          fixed-only tarball or file
+#   fetch_mode      fetch-only "eval" (default) or "build" to defer fetching to build time
+#   signers         names from [signers], one of whom must have signed the locked commit
+#   patches         patch urls or files relative to this dir, applied in order
+#   tag             follow the newest tag like "v{version}", where {version} is numbers
+#                   joined by `.` `-` or `_`, so non-numeric tags like "v2.1-rc1" are
+#                   skipped, needs a github, gitlab or network git url with
+#                   no ref or rev, not file://, or for a fixed pin a release
+#                   download url naming the asset with {tag} or {version}. a trailing
+#                   * matches anything after, like a build hash in "b{version}-*". a
+#                   named placeholder like {commit} matches letters and digits and can
+#                   also be used in the url
+#   tags_from       fixed-only repo url or http(s) page to read tag's tags from, for an
+#                   asset that isn't a release download
+[inputs]
+
+[inputs.caelestia-shell]
+url = "github:caelestia-dots/shell"
+
+[inputs.claude-code-overlay]
+url = "github:ryoppippi/claude-code-overlay"
+
+[inputs.codex-cli-nix]
+url = "github:sadjow/codex-cli-nix"
+
+[inputs.dank-material-shell]
+url = "github:AvengeMedia/DankMaterialShell"
+
+[inputs.den]
+url = "github:denful/den"
+
+[inputs.disko]
+url = "github:nix-community/disko"
+
+[inputs.disko.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.gws-cli]
+url = "github:googleworkspace/cli"
+
+[inputs.herdr]
+url = "github:ogulcancelik/herdr"
+# Builds against the nixpkgs its flake pins.
+exclude_follow = ["nixpkgs"]
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager/release-26.05"
+
+[inputs.home-manager.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.import-tree]
+url = "github:denful/import-tree"
+
+[inputs.llm-agents-nix]
+url = "github:numtide/llm-agents.nix"
+# Own nixpkgs: the packages are tested upstream against that pin.
+exclude_follow = ["nixpkgs"]
+
+[inputs.mpc-hub]
+url = "github:ravitemer/mcp-hub"
+
+[inputs.nix-ratspeak]
+url = "github:eldios/nix-ratspeak"
+# Builds against the nixpkgs its flake pins.
+exclude_follow = ["nixpkgs"]
+
+[inputs.nixos-hardware]
+url = "github:nixos/nixos-hardware"
+
+[inputs.nixpkgs]
+url = "github:nixos/nixpkgs/nixos-26.05"
+
+[inputs.nixpkgs-unstable]
+url = "github:nixos/nixpkgs/nixos-unstable"
+
+[inputs.noctalia]
+url = "github:noctalia-dev/noctalia"
+# Own nixpkgs, so the binaries on noctalia.cachix.org stay valid.
+exclude_follow = ["nixpkgs"]
+
+[inputs.omarchy-quattro]
+url = "github:omacom/omarchy"
+tag = "v{version}"
+type = "fetch"
+
+[inputs.riso]
+url = "github:eldios/riso"
+
+[inputs.secrets]
+url = "git+ssh://git@github.com/eldios/secrets.git?ref=main&shallow=1"
+type = "fetch"
+
+[inputs.sops-nix]
+url = "github:Mic92/sops-nix"
+
+[inputs.sops-nix.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.vm-curator]
+url = "github:mroboff/vm-curator"
+tag = "v{version}"
+
+[inputs.vm-curator.follows]
+nixpkgs = "nixpkgs-unstable"
+
+[inputs.xremap]
+url = "github:xremap/nix-flake"
+
+[inputs.zen-browser]
+url = "github:youwen5/zen-browser-flake"
+
+[inputs.zen-browser.follows]
+nixpkgs = "nixpkgs"
+
+# The pin manager itself: nixpkgs ships an older major version. Kept on its
+# own inputs so the package is the one upstream builds.
+[inputs.tack]
+url = "github:manic-systems/tack"
+tag = "v{version}"
+exclude_follow = ["*"]

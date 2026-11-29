@@ -193,6 +193,7 @@ in {
     gnumake
     htop
     just
+    inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default # pins: .tack/pins.toml
     lsd
     lshw
     manix
