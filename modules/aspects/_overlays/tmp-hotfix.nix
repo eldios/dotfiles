@@ -8,7 +8,21 @@
 _final: prev: {
   unstable =
     prev.unstable
-    // {
+    // prev.lib.optionalAttrs (prev.unstable.go.version == "1.27.4") rec {
+      # Go 1.27.4 rejects Rust static libraries in #cgo LDFLAGS because of
+      # their embedded LLVM bitcode sections (golang/go#83126), which breaks
+      # the tantivy archive anytype-heart links. The sections are unused
+      # without LTO, so they are stripped. The fix is due in Go 1.27.5
+      # (golang/go#83136); drop once nixos-unstable carries it.
+      anytype-heart = prev.unstable.anytype-heart.overrideAttrs (old: {
+        preBuild =
+          old.preBuild
+          + ''
+            chmod u+w deps/libs/*/libtantivy_go.a
+            objcopy --remove-section=.llvmbc --remove-section=.llvmcmd deps/libs/*/libtantivy_go.a
+          '';
+      });
+      anytype = prev.unstable.anytype.override {inherit anytype-heart;};
     };
 
   # glances before 4.5.9 depends on python-jose, which nixpkgs refuses to
