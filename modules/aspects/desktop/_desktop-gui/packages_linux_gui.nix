@@ -245,6 +245,7 @@
               --set DBUS_SYSTEM_BUS_ADDRESS unix:path=/nonexistent
           '';
         })
+        spotifast # native Spotify client: local playback and Spotify Connect
       ]);
   }; # EOM home
 }
