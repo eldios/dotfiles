@@ -1,7 +1,6 @@
 {pkgs, ...}: {
   system = {
     stateVersion = "25.11"; # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
-    autoUpgrade.enable = true;
   };
 
   # 24 threads and 64GB here: allow more build parallelism than the
@@ -25,7 +24,7 @@
         enable = true;
         # Not "weekly" (Mon 00:00): that collides with nix-gc, fstrim and
         # docker prune. Scrub is the heaviest job (hours), so it gets its
-        # own day, after the 04:40 nixos-upgrade window.
+        # own day.
         interval = "Sat *-*-* 05:30:00";
       };
     };

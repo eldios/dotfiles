@@ -1,7 +1,6 @@
 {pkgs, ...}: {
   system = {
     stateVersion = "25.11"; # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
-    autoUpgrade.enable = true;
   };
 
   # Laptop: sleep allowed, lid behavior from the base suspend module
