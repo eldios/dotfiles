@@ -7,6 +7,7 @@
     crush # Charmbracelet (via llm-agents-nix/crush overlay)
     unstable.cursor-cli # Cursor agent CLI, binary cursor-agent (nixpkgs-unstable)
     fabric-ai # Fabric is an open-source AI CLI tool
+    unstable.grok-build # xAI Grok Build CLI, binary grok (nixpkgs-unstable)
     gws # Google Workspace CLI (via gws-cli overlay)
     multica # Multica CLI and runtime daemon (via multica overlay)
     pi # Pi coding agent (via multica overlay, from llm-agents-nix)
