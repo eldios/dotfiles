@@ -70,6 +70,20 @@ jobs:
         env:
           TOKEN: ${{ secrets.GH_API_TOKEN }}
 
+      # With a token GitHub rejects, tack reports every changed pin as a
+      # download "not found", which hides the cause.
+      - name: Check the GitHub token
+        working-directory: repo
+        run: |
+          code=$(nix develop --command curl -sS -o /dev/null -w '%{http_code}' \
+            -H @- https://api.github.com/rate_limit <<<"Authorization: Bearer $TOKEN")
+          if [ "$code" != 200 ]; then
+            echo "GitHub answered HTTP $code to the GH_API_TOKEN secret: replace it" >&2
+            exit 1
+          fi
+        env:
+          TOKEN: ${{ secrets.GH_API_TOKEN }}
+
       # tack reads the token from nix.conf only when told to.
       - name: Update the pins
         working-directory: repo
