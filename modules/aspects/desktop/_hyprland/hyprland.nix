@@ -98,6 +98,7 @@ in {
       kitty
       lavalauncher
       libva-utils
+      mpvpaper
       papirus-icon-theme
       pinentry-bemenu
       polkit_gnome
