@@ -75,7 +75,7 @@ url = "github:ryoppippi/claude-code-overlay"
 url = "github:sadjow/codex-cli-nix"
 
 [inputs.dank-material-shell]
-url = "github:AvengeMedia/DankMaterialShell"
+url = "github:duxlabs-dev/dux-shell"
 
 [inputs.den]
 url = "github:denful/den"

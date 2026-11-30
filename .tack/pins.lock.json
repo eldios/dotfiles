@@ -3,7 +3,7 @@
     "caelestia-shell": "github:caelestia-dots/shell",
     "claude-code-overlay": "github:ryoppippi/claude-code-overlay",
     "codex-cli-nix": "github:sadjow/codex-cli-nix",
-    "dank-material-shell": "github:AvengeMedia/DankMaterialShell",
+    "dank-material-shell": "github:duxlabs-dev/dux-shell",
     "den": "github:denful/den",
     "disko": "github:nix-community/disko",
     "gws-cli": "github:googleworkspace/cli",
@@ -55,11 +55,11 @@
   },
   "dank-material-shell": {
     "type": "github",
-    "owner": "AvengeMedia",
-    "repo": "DankMaterialShell",
-    "rev": "4319f99d75c79188fdc4fa85dcd7eaefdc1ce15f",
-    "narHash": "sha256-08JhpEDx/8V1np0QOnzOTvKNnNNsqTeyHAdQBTjo3sc=",
-    "lastModified": 1796055788,
+    "owner": "duxlabs-dev",
+    "repo": "dux-shell",
+    "rev": "737fe9bff86da9bcd4cf19539e96e61c19f3e0cb",
+    "narHash": "sha256-r3XwceGVXSO+aIdrW9o6EM53YoUnRpslKM7UlG7oXDk=",
+    "lastModified": 1796071772,
     "public": true
   },
   "default": {
