@@ -84,12 +84,13 @@ jobs:
         env:
           TOKEN: ${{ secrets.GH_API_TOKEN }}
 
-      # tack reads the token from nix.conf only when told to.
+      # tack reads the token from nix.conf only when told to, and prefers
+      # GITHUB_TOKEN, which the runner sets to its own Forgejo token.
       - name: Update the pins
         working-directory: repo
         env:
           TACK_NIX_CONF_TOKENS: "1"
-        run: nix develop --command tack update
+        run: env -u GITHUB_TOKEN nix develop --command tack update
 
       # A package whose update or build fails keeps its previous pin; the run
       # still builds and lands the rest, and fails at the end.
@@ -100,7 +101,7 @@ jobs:
           GH_API_TOKEN: ${{ secrets.GH_API_TOKEN }}
           TACK_NIX_CONF_TOKENS: "1"
         run: |
-          if ! nix develop --command ./scripts/update-versions.sh --nightly all; then
+          if ! env -u GITHUB_TOKEN nix develop --command ./scripts/update-versions.sh --nightly all; then
             touch ../versions-failed
           fi
 
