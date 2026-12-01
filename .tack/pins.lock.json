@@ -39,9 +39,9 @@
     "type": "github",
     "owner": "ryoppippi",
     "repo": "claude-code-overlay",
-    "rev": "01e929d9f7e6328eb6c9e9e521c73a67ac8bfe60",
-    "narHash": "sha256-dT929g6fNintJEdsdn6TUBEVs+dMhkkzT1hhd5SkU0Y=",
-    "lastModified": 1795572073,
+    "rev": "54986c9a35c635123f0e675107a8e0b055d9042c",
+    "narHash": "sha256-0E5nQevlWEivsriEMwP4c7ORr3f3hU4U34OcPaOQiIk=",
+    "lastModified": 1796079668,
     "public": true
   },
   "codex-cli-nix": {
@@ -57,9 +57,9 @@
     "type": "github",
     "owner": "duxlabs-dev",
     "repo": "dux-shell",
-    "rev": "737fe9bff86da9bcd4cf19539e96e61c19f3e0cb",
-    "narHash": "sha256-r3XwceGVXSO+aIdrW9o6EM53YoUnRpslKM7UlG7oXDk=",
-    "lastModified": 1796071772,
+    "rev": "789da220b152cdec68555b76cce85bf2ee19dbc1",
+    "narHash": "sha256-056KIVR7GFuVt+nvCfGAWplzmQOzoNmBHGB4/tI+psU=",
+    "lastModified": 1796094300,
     "public": true
   },
   "default": {
@@ -198,9 +198,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "noctalia",
-    "rev": "9821cc37407a6e74579c0dd99533aa8d6d11740e",
-    "narHash": "sha256-Bb+EZ9HMzHTEmd7mb4LV4eZN0W0M9P5VBEleWpB6iws=",
-    "lastModified": 1796001216,
+    "rev": "6246c873ccb8d6cac6612e81d453d08f68ad6614",
+    "narHash": "sha256-gz6mKcV0TF0PEBp3/vbTybXD/QF3YA2DDcM+1LuG64I=",
+    "lastModified": 1796096947,
     "public": true
   },
   "omarchy-quattro": {
@@ -231,9 +231,9 @@
     "type": "git",
     "url": "ssh://git@github.com/eldios/secrets.git",
     "ref": "refs/heads/main",
-    "rev": "03944c07c4836a49b18f0cf602d53c5cef3480bf",
-    "narHash": "sha256-7M2ygkQfZq2hYtb9fZFucb8BwApAqGe54cTF7V2aZy8=",
-    "lastModified": 1796064002
+    "rev": "013847244366980bc9fd91517a753bf582c3891f",
+    "narHash": "sha256-FLOqZ9HgrekDQgliK/6aCRegsbYP5+0rrsXZGD9pGQ8=",
+    "lastModified": 1796080237
   },
   "sops-nix": {
     "type": "github",
