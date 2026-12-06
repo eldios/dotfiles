@@ -56,13 +56,6 @@
           "af_alg"
           "algif_skcipher"
         ];
-
-        devices = {
-          # disko sets: device, allowDiscards
-          "M" = {
-            preLVM = true;
-          };
-        };
       };
     };
 

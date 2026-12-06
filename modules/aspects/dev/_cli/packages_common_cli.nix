@@ -45,7 +45,6 @@
       (google-cloud-sdk.withExtraComponents [google-cloud-sdk.components.gke-gcloud-auth-plugin]) # GCP CLI with GKE auth
       infisical # secrets management platform CLI
       linode-cli # Linode cloud CLI
-      metal-cli # Equinix Metal CLI
       vultr-cli # Vultr cloud CLI
 
       # IaC (Terraform & OpenTofu)
@@ -73,7 +72,7 @@
       k8sgpt # AI-powered Kubernetes diagnostics
       k9s # TUI for Kubernetes clusters
       kind # Kubernetes in Docker for local testing
-      ktop # top-like TUI for Kubernetes nodes
+      kubectl-ktop # top-like TUI for Kubernetes nodes
       kubeconform # Kubernetes manifest validator
       kubectx # switch between k8s contexts/namespaces
       kubelogin-oidc # kubectl login plugin to use OIDC

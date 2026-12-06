@@ -9,6 +9,7 @@
   # Cursor sized for scale 1.8: GTK/Qt/Wayland clients pick up the
   # home-manager pointerCursor; XCURSOR_SIZE covers XWayland apps.
   home.pointerCursor = {
+    enable = true;
     package = pkgs.bibata-cursors;
     name = "Bibata-Modern-Classic";
     size = 32;

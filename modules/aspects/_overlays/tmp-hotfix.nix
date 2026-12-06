@@ -43,6 +43,13 @@ _final: prev: {
         nativeCheckInputs = old.nativeCheckInputs ++ [prev.python3Packages.pysmart];
       })
     else prev.glances;
+
+  # terragrunt 1.2.1 and immich-go 0.32.0 build every Go package in their
+  # repositories, so both install internal helpers, among them a `bin/cmd`
+  # that collides in the home-manager profile. Only the root package is the
+  # tool itself. Drop once nixpkgs sets subPackages for them.
+  terragrunt = prev.terragrunt.overrideAttrs {subPackages = ["."];};
+  immich-go = prev.immich-go.overrideAttrs {subPackages = ["."];};
 }
 # vim: set ts=2 sw=2 et ai list nu
 

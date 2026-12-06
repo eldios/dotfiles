@@ -15,10 +15,6 @@
     ];
 
     initrd = {
-      # systemd-based initrd: cleaner LUKS unlock UI, faster boot,
-      # enables future systemd-cryptenroll/TPM2 unlock paths.
-      systemd.enable = true;
-
       supportedFilesystems = ["btrfs"];
       availableKernelModules = [
         "nls_cp437"

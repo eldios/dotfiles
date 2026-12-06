@@ -49,7 +49,7 @@
         # Audio
         audacity # audio editor and recorder
         cava # audio visualizer in terminal
-        cavalier # GUI audio visualizer
+        cavasik # GUI audio visualizer
         easyeffects # audio effects processor for PipeWire
         pavucontrol # PulseAudio/PipeWire volume control
         pulseaudio # audio tools (pactl, etc.)
@@ -77,10 +77,6 @@
             rm $out/bin/mailspring
             makeWrapper ${mailspring}/bin/mailspring $out/bin/mailspring \
               --add-flags "--password-store=gnome-libsecret"
-            rm -f $out/share/applications/Mailspring.desktop
-            substitute ${mailspring}/share/applications/Mailspring.desktop \
-              $out/share/applications/Mailspring.desktop \
-              --replace-fail "${mailspring}/bin/mailspring" "$out/bin/mailspring"
           '';
         })
         signal-desktop # encrypted messaging app

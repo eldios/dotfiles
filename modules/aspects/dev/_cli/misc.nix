@@ -14,6 +14,8 @@
     fzf = {
       enable = true;
       enableZshIntegration = true;
+      # Atuin owns Ctrl-R; fzf keeps Ctrl-T and Alt-C.
+      historyWidget.command = "";
     }; # EOM zfz
 
     bat = {

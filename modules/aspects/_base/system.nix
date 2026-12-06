@@ -212,7 +212,6 @@ in {
 
     # keyboard related stuff
     gvfs
-    jmtpfs
     qmk
     qmk-udev-rules
     qmk_hid

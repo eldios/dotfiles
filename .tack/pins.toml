@@ -95,7 +95,7 @@ url = "github:ogulcancelik/herdr"
 exclude_follow = ["nixpkgs"]
 
 [inputs.home-manager]
-url = "github:nix-community/home-manager/release-26.05"
+url = "github:nix-community/home-manager/release-26.11"
 
 [inputs.home-manager.follows]
 nixpkgs = "nixpkgs"
@@ -120,7 +120,7 @@ exclude_follow = ["nixpkgs"]
 url = "github:nixos/nixos-hardware"
 
 [inputs.nixpkgs]
-url = "github:nixos/nixpkgs/nixos-26.05"
+url = "github:nixos/nixpkgs/nixos-26.11"
 
 [inputs.nixpkgs-unstable]
 url = "github:nixos/nixpkgs/nixos-unstable"

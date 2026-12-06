@@ -83,7 +83,6 @@ in {
       clipSave
       dconf
       dracula-theme
-      fuseiso
       gammastep
       geoclue2
       glpaper

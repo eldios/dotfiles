@@ -150,6 +150,8 @@ in {
 
     nushell = {
       enable = true;
+      # Pre-26.11 default: nushell does not load home.sessionVariables.
+      loadSessionVariables = false;
     }; # EOM nushell
   }; # EOM programs
 }
