@@ -32,6 +32,8 @@ in {
     conflicts = ["shutdown.target"];
     wantedBy = ["multi-user.target"];
 
+    path = [pkgs.kmod];
+
     unitConfig = {
       DefaultDependencies = false;
       # Only run if array is not already active
