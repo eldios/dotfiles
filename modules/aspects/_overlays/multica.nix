@@ -12,14 +12,14 @@
   upstream = llm-agents-nix.packages.${final.stdenv.hostPlatform.system};
 in {
   multica = upstream.multica.overrideAttrs (old: {
-    version = "0.13.0";
+    version = "0.14.1";
     src = final.fetchFromGitHub {
       owner = "multica-ai";
       repo = "multica";
-      tag = "v0.13.0";
-      hash = "sha256-UtUelmn+/1QwJLh3YttZxfbMpf9lZyP692FIIiNAhRg=";
+      tag = "v0.14.1";
+      hash = "sha256-VT3JUI4U9C9zWJhDFGU62n/lo6bSjckiB2CdOG6f430=";
     };
-    vendorHash = "sha256-2z2gq3SJwOx3X7U0jQxVBr1f8WYNkfJ5ZhbERDxA3Cw=";
+    vendorHash = "sha256-W3bHgeD4Q1p5X7XZmOAq4FyrtJF3684EmJV9ZaFnZxE=";
     # go.mod asks for Go 1.26.9, newer than any Nixpkgs toolchain so far; a
     # patch release changes no language or API. Drop once Nixpkgs has it.
     postPatch =
