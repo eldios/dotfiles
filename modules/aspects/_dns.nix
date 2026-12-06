@@ -36,11 +36,11 @@ in {
       strict-order = true;
 
       # Split-DNS for the tailnet, so MagicDNS names resolve without handing
-      # /etc/resolv.conf to systemd-resolved. Only our own tailnet: MagicDNS
+      # /etc/resolv.conf to systemd-resolved. Only this tailnet: MagicDNS
       # answers SERVFAIL for other tailnets, whose public ts.net names (Funnel
       # homeservers Synapse federates with) must go to the normal upstream.
       #
-      # MagicDNS answers SERVFAIL for unknown names in our own tailnet too, and
+      # MagicDNS answers SERVFAIL for unknown names in this tailnet too, and
       # with strict-order dnsmasq never replies when the only server of a domain
       # fails. The public resolver listed after it turns that into a prompt
       # NXDOMAIN. This matters for every name that does not exist: the tailnet

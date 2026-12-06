@@ -1,12 +1,11 @@
 return {
   "saghen/blink.cmp",
   lazy = false, -- ensure it loads early
-  -- version = "v0.*", -- use the latest stable version
   dependencies = {
     "rafamadriz/friendly-snippets",
   },
   opts = {
-    -- Disable cmdline completion entirely to prevent slash command interference
+    -- Cmdline completion stays available but never pops up on its own.
     cmdline = {
       enabled = true,
       completion = {

@@ -2,8 +2,8 @@
 -- no hyprlang include: the subset those fragments actually use is applied
 -- here. Sections become one hl.config call, bezier and animation lines
 -- become hl.curve/hl.animation, windowrule lines and blocks become
--- hl.window_rule. Anything else is skipped and listed in the log, never
--- allowed to abort the config.
+-- hl.window_rule, layerrule lines hl.layer_rule. Anything else is skipped
+-- and listed in the log, never allowed to abort the config.
 
 local M = {}
 

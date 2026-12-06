@@ -1,16 +1,14 @@
 # Boot configuration for mininixos (BTRFS + LUKS)
 #
-# LUKS device "M" is declared by disko.nix (device path, allowDiscards).
-# systemd stage 1 unlocks it with the passphrase in LUKS keyslot 0. Keyslot 2
-# still holds the legacy Yubikey challenge-response secret (unused by systemd
-# stage 1); re-enroll the key with `systemd-cryptenroll --fido2-device=auto`.
+# LUKS device "M" is declared by disko.nix and opened in stage 1 by the
+# clevis-unlock aspect.
 {pkgs, ...}: {
   boot = {
     supportedFilesystems = ["btrfs"];
 
     # Needs a recent series: the stable one (6.18) fails to assemble the /data
-    # RAID5 (md rejects a valid superblock, -EINVAL). Freeze risk is handled
-    # via autodefrag removal + watchdog instead.
+    # RAID5 (md rejects a valid superblock, -EINVAL). Freeze risk is covered
+    # by the hardware watchdog (system.nix).
     kernelPackages = pkgs.linuxPackages_latest;
     kernelParams = [
       "nohibernate"

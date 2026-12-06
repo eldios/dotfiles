@@ -2,7 +2,7 @@
   console.useXkbConfig = true;
   services.xserver = {
     xkb = {
-      layout = "us"; #"it"
+      layout = "us";
       variant = "";
     };
   };

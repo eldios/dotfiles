@@ -1,7 +1,6 @@
 final: _prev: let
-  # Google Antigravity CLI (prebuilt, unfree). Follows upstream by bumping
-  # `version` and refreshing the two hashes:
-  #   nix store prefetch-file --json <asset-url> | jq -r .hash
+  # Google Antigravity CLI (prebuilt, unfree), bumped by
+  # scripts/update-versions.sh antigravity.
   # Releases: https://github.com/google-antigravity/antigravity-cli/releases
   version = "1.5.25";
   baseUrl = "https://github.com/google-antigravity/antigravity-cli/releases/download/${version}";

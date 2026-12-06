@@ -1,23 +1,22 @@
 {
   # Audio subsystem configuration for high-quality audio playback
-  # Optimized for audiophile-grade DACs and high-resolution audio
 
   security.rtkit.enable = true;
 
   services.pipewire = {
     enable = true;
     audio.enable = true;
-    pulse.enable = true; # For PulseAudio applications
+    pulse.enable = true;
     alsa = {
       enable = true;
-      support32Bit = true; # Good for compatibility
+      support32Bit = true;
     };
     jack.enable = false; # PipeWire provides JACK library compatibility by default
     # so dedicated JACK server is not needed for most cases.
-    wireplumber.enable = true; # Recommended session manager
+    wireplumber.enable = true;
 
     # PipeWire configuration for high-quality audio
-    # Supports ultra-high sample rates up to 768kHz for premium DACs
+    # Every rate the DACs below accept, up to 768 kHz.
     extraConfig.pipewire."92-low-latency" = {
       "context.properties" = {
         "default.clock.allowed-rates" = [
@@ -33,7 +32,7 @@
           705600
           768000
         ];
-        "default.clock.rate" = 48000; # More compatible default
+        "default.clock.rate" = 48000;
         "default.clock.quantum" = 1024;
         "default.clock.min-quantum" = 256;
         "default.clock.max-quantum" = 8192;
@@ -95,7 +94,7 @@
               # Prevent the device from suspending
               "session.suspend-timeout-seconds" = 0;
               # Allow the device to follow the graph sample rate
-              "audio.rate" = 0; # 0 means "follow the graph rate"
+              "audio.rate" = 0;
               "audio.allowed-rates" = [
                 44100
                 48000
@@ -113,7 +112,7 @@
         {
           matches = [
             {
-              # Match HiBy R4 - supports up to 768kHz!
+              # HiBy R4, up to 768 kHz
               "node.name" = "~alsa_output.usb-HiBy_HiBy_R4*";
             }
           ];
@@ -122,7 +121,7 @@
               # Prevent the device from suspending
               "session.suspend-timeout-seconds" = 0;
               # Allow the device to follow the graph sample rate
-              "audio.rate" = 0; # 0 means "follow the graph rate"
+              "audio.rate" = 0;
               "audio.allowed-rates" = [
                 32000
                 44100

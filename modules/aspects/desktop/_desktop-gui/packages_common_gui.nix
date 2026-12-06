@@ -1,4 +1,4 @@
-# Packages for common graphical user interface tools and fonts, intended to be cross-platform.
+# GUI tools and fonts for every graphical host.
 # NOTE: alacritty is installed via programs.alacritty.enable in alacritty.nix
 {pkgs, ...}: {
   home = {

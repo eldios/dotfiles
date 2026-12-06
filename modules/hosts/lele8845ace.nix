@@ -1,4 +1,4 @@
-# AMD 8845HS AceMagic NUC: the desktop workstation.
+# AMD Ryzen 9 9900X desktop workstation.
 {den, ...}: {
   den.aspects.lele8845ace = {
     includes = [
@@ -43,8 +43,8 @@
       users.groups.i2c.members = ["eldios"];
     };
 
-    # Host-specific Home Manager config for eldios: GPU env, monitors, video editing,
-    # the agents' Multica daemon.
+    # Host-specific Home Manager config for eldios: monitors, video editing, the
+    # Multica daemon.
     provides.eldios.homeManager = {
       imports = [
         ./_lele8845ace/display.nix

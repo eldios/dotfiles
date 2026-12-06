@@ -31,7 +31,7 @@
         # supported GPUs is at:
         # https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus
         # Only available from driver 515.43.04+
-        # Currently alpha-quality/buggy, so false is currently the recommended setting.
+        # Proprietary kernel module; Turing and newer GPUs can use the open one.
         open = false;
 
         # Enable the Nvidia settings menu,

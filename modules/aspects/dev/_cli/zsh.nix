@@ -77,9 +77,9 @@ in {
 
         TF = "${pkgs.terraform}/bin/terraform";
         tf = "${pkgs.opentofu}/bin/tofu";
-        tfp = "tf plan"; # Uses the 'tf' alias
-        tfa = "tf apply -auto-approve"; # Uses the 'tf' alias
-        tfd = "tf destroy -auto-approve"; # Uses the 'tf' alias
+        tfp = "tf plan";
+        tfa = "tf apply -auto-approve";
+        tfd = "tf destroy -auto-approve";
 
         cg = "${pkgs.cargo}/bin/cargo";
         # full paths: an alias ('cg') would not expand after 'nice';
@@ -94,13 +94,14 @@ in {
         ff = "${pkgs.fastfetch}/bin/fastfetch ${myFastFetchOpt}";
 
         nixs = "nice -n 19 nix search nixpkgs"; # 'nix' assumed in PATH
-        nixe = "$EDITOR $HOME/dotfiles"; # Uses $EDITOR variable
+        nixe = "$EDITOR $HOME/dotfiles";
 
         # Run as the regular user on purpose: nh builds through nix-daemon,
         # so the daemon's idle scheduling and memory limits (system.nix)
         # apply, and sudo is used only for the activation step. A root
         # nixos-rebuild would build outside the daemon, unconstrained.
-        # The *.old aliases keep the pre-nh commands as a fallback.
+        # The *.old aliases call nixos-rebuild or home-manager directly, for when
+        # nh is unavailable.
         nixu = "nice -n 19 nh os switch"; # 'nh' from programs.nh; NH_FLAKE points at ~/dotfiles
         nixuo = "nice -n 19 nh os switch -- --option substituters 'https://cache.nixos.org https://nix-community.cachix.org'"; # offline/outside - skip local cache
         nixU = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixu"; # also updates every pin first
@@ -110,26 +111,26 @@ in {
         "nixu.old" = "sudo nice -n 19 nixos-rebuild switch --flake $HOME/dotfiles"; # 'sudo' and 'nixos-rebuild' assumed in PATH
         "nixuo.old" = "sudo nice -n 19 nixos-rebuild switch --flake $HOME/dotfiles --option substituters 'https://cache.nixos.org https://nix-community.cachix.org'"; # offline/outside - skip local cache
         # pin update as the user: a root-owned lock cannot be committed
-        "nixU.old" = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixu.old"; # 'nix', and 'nixu.old' alias
-        "nixUo.old" = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixuo.old"; # 'nix', and 'nixuo.old' alias - outside network
+        "nixU.old" = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixu.old"; # 'tack' and the 'nixu.old' alias
+        "nixUo.old" = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixuo.old"; # 'tack' and the 'nixuo.old' alias - outside network
 
-        nixa = "nixe && nixu"; # Uses aliases
-        nixA = "nixe && nixU"; # Uses aliases
+        nixa = "nixe && nixu";
+        nixA = "nixe && nixU";
 
         hm = "${pkgs.home-manager}/bin/home-manager";
-        hmc = "hm-cleanup"; # Uses 'hm-cleanup' alias which calls 'hm'
-        hme = "hm-edit"; # Uses 'hm-edit' alias which calls 'hm'
-        hmu = "hm-update"; # Uses 'hm-update' alias which calls 'hm'
-        hmU = "nixu && hm-update"; # Uses aliases
-        hma = "hme && hmu"; # Uses aliases
-        hmA = "hme && hmU"; # Uses aliases
-        hm-cleanup = "hm expire-generations '-7 days' && nix-store --gc"; # Uses 'hm' alias, 'nix-store' in PATH
-        hm-edit = "hm edit"; # Uses 'hm' alias
+        hmc = "hm-cleanup";
+        hme = "hm-edit";
+        hmu = "hm-update";
+        hmU = "nixu && hm-update";
+        hma = "hme && hmu";
+        hmA = "hme && hmU";
+        hm-cleanup = "hm expire-generations '-7 days' && nix-store --gc";
+        hm-edit = "hm edit";
         hm-update = "nice -n 19 nh home switch -b backup"; # NH_FLAKE points at ~/dotfiles
         # full path: an alias ('hm') would not expand after 'nice'
         "hm-update.old" = "nice -n 19 ${pkgs.home-manager}/bin/home-manager switch -b backup --flake $HOME/dotfiles";
 
-        SHX = "exec \$SHELL -l"; # Uses $SHELL environment variable
+        SHX = "exec \$SHELL -l";
       };
 
       shellGlobalAliases = {

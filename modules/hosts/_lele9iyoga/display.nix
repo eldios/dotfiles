@@ -1,7 +1,7 @@
 {pkgs, ...}: {
   # HiDPI scaling for Hyprland on Yoga 9i (2880x1800, 14").
-  # Hyprland rejected 1.75 (non-integer pixel mapping) and suggested
-  # 1.8 - that's what gives a clean transformedSize on this panel.
+  # 1.8: the nearest scale Hyprland accepts that maps this 2880x1800 panel to
+  # whole pixels.
   desktop.hyprland.monitors = [
     ",preferred,auto,1.8"
   ];

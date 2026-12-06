@@ -12,7 +12,7 @@
   };
 
   networking = {
-    usePredictableInterfaceNames = false; # We handle naming via systemd.network.links
+    usePredictableInterfaceNames = false; # Names come from systemd.network.links
     networkmanager = {
       enable = true;
       # eno0/br0 are owned by the scripted bridge below. Left to NetworkManager
@@ -47,13 +47,13 @@
       };
     };
 
-    hostId = "d34d0008"; # random chars
+    hostId = "d34d0008"; # unique per host (ZFS pool ownership)
 
     firewall = {
       enable = true;
 
       allowedTCPPorts = [
-        24800 # default Barrier KVM software port
+        24800 # input-leap default port
       ];
 
       checkReversePath = false;

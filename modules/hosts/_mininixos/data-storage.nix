@@ -66,7 +66,7 @@ in {
     ];
   };
 
-  # Scrub /data weekly
+  # Scrubbed monthly, schedule in system.nix.
   services.btrfs.autoScrub.fileSystems = ["/data"];
 }
 # vim: set ts=2 sw=2 et ai list nu

@@ -4,7 +4,7 @@
     autoUpgrade.enable = false;
   };
 
-  # Docker data on dedicated 1.8TB disk
+  # Docker data on the 2TB secondary NVMe (srv-storage.nix).
   virtualisation.docker.daemon.settings = {
     data-root = "/srv/docker";
     # Networks without an explicit subnet get a /28 from here. The built-in
@@ -18,32 +18,26 @@
     ];
   };
 
-  # dockerd must wait for its data-root AND every bind-mount source before
-  # starting, else a container binds an unmounted path: postgres ran initdb
-  # on an empty /data while the RAID was still assembling, shadowing the real
-  # Immich DB (2026-06-22). /data added to prevent a repeat.
+  # dockerd waits for its data-root and every bind-mount source, so no
+  # container binds an unmounted path.
   systemd.services.docker.unitConfig.RequiresMountsFor = "/srv/docker /srv/containers /data";
 
-  # Hardware watchdog: auto-reboot if the host hard-freezes (a btrfs commit
-  # stall wedged it 2026-06-22 and needed a manual power-cycle). /dev/watchdog exists.
+  # Hardware watchdog: reboot on a hard freeze.
   systemd.settings.Manager.RuntimeWatchdogSec = "30s";
 
   services.btrfs.autoScrub = {
     enable = true;
-    # Not "weekly": that is Mon 00:00, the same instant as nix-gc.dates =
-    # "weekly", and the combined scrub+GC I/O peak on the root NVMe
-    # correlates with both 990 PRO controller dropouts (Jun 28, Jul 20).
+    # Schedule set per filesystem below.
     interval = "Sat *-*-* 04:00:00";
     fileSystems = ["/"]; # scrubs entire BTRFS filesystem including all subvolumes
     # /srv/docker scrub is in srv-storage.nix
   };
 
-  # The module gives every filesystem the same OnCalendar: four parallel
-  # scrubs saturated every HDD for 14 hours and preceded the 2026-10-24
-  # freeze. One filesystem per night; /data (RAID5) and /archive take over
-  # 12 hours each, so they run monthly (the period btrfs-scrub(8)
-  # recommends) in different weeks. The module's AccuracySec=1d lets a run
-  # slip by up to a day; 1h keeps the nights apart.
+  # The module gives every filesystem the same OnCalendar. Parallel scrubs
+  # saturate the HDDs for hours, so one filesystem runs per night; /data
+  # (RAID5) and /archive take over 12 hours each, so they run monthly (the
+  # period btrfs-scrub(8) recommends) in different weeks. The module's
+  # AccuracySec=1d lets a run slip by up to a day; 1h keeps the nights apart.
   systemd.timers =
     lib.mapAttrs (_: when: {
       timerConfig = {

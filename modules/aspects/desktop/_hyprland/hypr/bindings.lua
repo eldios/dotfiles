@@ -3,7 +3,7 @@
 --   SUPER SHIFT        move/strong variant of the bare action (or its inverse)
 --   SUPER CTRL         window groups + secondary apps
 --   SUPER CTRL SHIFT   inverse/exit of the CTRL action
---   SUPER ALT          hold-to-repeat resize (+SHIFT: workspace to monitor)
+--   SUPER ALT          hold-to-repeat resize (+SHIFT: 5x on HJKL, workspace to monitor on arrows)
 -- Known exceptions: the F family (F files, SHIFT+F fullscreen, CTRL+F client
 -- fullscreen), screenshots on SHIFT+S/A, Print = color picker.
 

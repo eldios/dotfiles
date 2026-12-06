@@ -1,4 +1,4 @@
--- default Lele's options
+-- Editor defaults on top of LazyVim's.
 vim.opt.relativenumber = false
 vim.opt.tabstop = 2
 vim.opt.shiftwidth = 2

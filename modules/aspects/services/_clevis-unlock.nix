@@ -1,7 +1,7 @@
 # Clevis network-bound LUKS auto-unlock (systemd stage 1).
 #
 # Each host's root LUKS is unlocked at boot by fetching a Shamir-split key
-# from the OTHER host's Tang server over the LAN (see [[tang-server.nix]]).
+# from the OTHER host's Tang server over the LAN (see `_tang-server.nix`).
 # The per-host JWE (the wrapped keyslot passphrase) lives in the private
 # secrets repo, in the clear by design: it is useless without a reachable
 # Tang, and the initrd needs it at build time (before sops exists).
@@ -11,9 +11,8 @@
 # once the JWE exists in the secrets input (no-op before
 # `tack update secrets`).
 #
-# Networking is STATIC in initrd (eno0 reuses br0's static address). DHCP/DNS
-# proved too volatile: leases and `.lan` records drift, so the boot couldn't
-# reliably reach the peer Tang. The JWE targets are the peers' static IPs.
+# Static initrd networking (eno0 takes br0's address): the JWE targets the
+# peers' static IPs, and DHCP leases drift.
 #
 # Fallbacks if Tang is unreachable (blackout, off-network): the Yubikey FIDO2
 # keyslots (crypttabExtraOpts below) and the passphrase (keyslot 0) remain.
@@ -42,10 +41,8 @@ in
 
     # Cap the Clevis attempt. cryptsetup@<dev> is ordered *after* this service, so
     # a hung Tang fetch (peer offline) blocks the Yubikey and passphrase prompts
-    # until it gives up, which was a 10-minute stall by default. 120s, not less:
-    # the switch holds the port in STP learning for ~15-30s after the initrd
-    # brings the link up, and a 30s cap killed the fetch right as Tang answered
-    # (the service stop also unmounts the ramfs, discarding the fetched key).
+    # until it gives up. 120s covers the switch's 15-30s STP learning after
+    # link-up; stopping the service also discards the fetched key.
     boot.initrd.systemd.services."cryptsetup-clevis-${luksName}" = {
       serviceConfig.TimeoutStartSec = 120;
       # Clevis asks Tang once and gives up, and the first request after link-up
@@ -72,11 +69,11 @@ in
     # fido2-device= REPURPOSES crypttab's key-file column: it becomes the FIDO2
     # HMAC input (or is ignored for LUKS2 metadata enrollments) and is never
     # tried against the keyslots, see crypttab(5). So with FIDO2 enabled,
-    # systemd-cryptsetup@ never uses the Clevis-fetched key, and every boot fell
-    # through to the token prompt. Open the volume ourselves with that key first:
-    # when Clevis delivered, systemd-cryptsetup@ finds the volume active and
-    # exits without prompting; when it didn't, the FIDO2/passphrase prompts run
-    # as usual. First match wins: Clevis (auto) -> Yubikey (touch) -> passphrase.
+    # systemd-cryptsetup@ never uses the Clevis-fetched key, and this service
+    # opens the volume with the key first: when Clevis delivered,
+    # systemd-cryptsetup@ finds the volume active and exits without prompting;
+    # when it didn't, the FIDO2/passphrase prompts run as usual. First match
+    # wins: Clevis (auto) -> Yubikey (touch) -> passphrase.
     boot.initrd.systemd.extraBin.cryptsetup = "${pkgs.cryptsetup}/bin/cryptsetup";
     boot.initrd.systemd.services."clevis-open-${luksName}" = {
       wantedBy = ["systemd-cryptsetup@${luksName}.service"];
@@ -106,7 +103,7 @@ in
     # Let the initrd emergency shell actually start (default refuses: root is
     # locked, so a failed unlock leaves a dead console). Pre-unlock the disk is
     # still encrypted, so a console shell exposes nothing the attacker doesn't
-    # already have; a usable rescue shell is what lets us debug failed unlocks.
+    # already have, and it gives a usable rescue shell for failed unlocks.
     boot.initrd.systemd.emergencyAccess = true;
 
     # initrd networking: static IP on eno0 (the bridge br0 only exists in stage 2).
@@ -126,7 +123,7 @@ in
     # The initrd address above leaks into stage 2: eno0 is a pure br0 slave there,
     # but nothing strips the leftover IP, which then shadows br0's LAN route: the
     # kernel routes replies out the raw slave, ARP never resolves, and peer Tang
-    # traffic dies silently (this broke clevis on BOTH hosts, in both directions).
+    # traffic dies silently.
     # Flush eno0's IPv4 once stage-2 networking has set up the bridge.
     systemd.services.flush-eno0-stray-addr = {
       after = ["network-addresses-eno0.service" "br0-netdev.service"];

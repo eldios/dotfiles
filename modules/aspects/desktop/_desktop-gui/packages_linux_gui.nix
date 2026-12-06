@@ -1,5 +1,4 @@
-# Packages for Linux-specific graphical user interface tools.
-# This includes applications, theming, and services like gpg-agent.
+# Linux GUI applications, gpg-agent and the SSH askpass variables.
 {pkgs, ...}: {
   home.sessionVariables = {
     SSH_ASKPASS = "${pkgs.lxqt.lxqt-openssh-askpass}/bin/lxqt-openssh-askpass";
@@ -14,11 +13,7 @@
       defaultCacheTtl = 28800;
       maxCacheTtl = 28800;
       extraConfig = ''
-        #debug-pinentry
-        #debug ipc
-        #debug-level 1024
-
-        # I don't use smart cards
+        # No smart cards in use.
         disable-scdaemon
 
         pinentry-program ${pkgs.pinentry-curses}/bin/pinentry-curses
@@ -67,8 +62,8 @@
         ratspeak # Reticulum/LXMF mesh messaging client
         vm-curator # QEMU/KVM desktop VM TUI (3D accel, no libvirt)
         # mailspring wrapped to force the gnome-libsecret password backend.
-        # Electron can't auto-detect the Secret Service on wlroots compositors
-        # (hyprland), so the app menu launch fails without this flag.
+        # Electron does not detect the Secret Service under Hyprland, so the
+        # app menu launch fails without this flag.
         (pkgs.symlinkJoin {
           name = "mailspring-libsecret";
           paths = [mailspring];
@@ -175,8 +170,6 @@
         uqm # The Ur-Quan Masters (Star Control II)
       ])
       ++ (with pkgs.unstable; [
-        # Web Browsers
-
         # Communication
         beeper # unified messaging (all chats in one app)
         vesktop # Discord client with Vencord fixes

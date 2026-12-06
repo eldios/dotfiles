@@ -24,8 +24,6 @@ pkill -SIGUSR1 -f '(^|/)kitty( |$)' 2>/dev/null || true
 # file: touching it makes every live window re-read the chain and re-arm.
 touch "$HOME/.config/riso/overrides/alacritty.toml" 2>/dev/null || true
 
-# DMS colors follow the rendered dms.json on their own; the wallpaper needs
-# to be handed over.
 # Caelestia repaints from the scheme file it watches; hand it the fragment
 # riso just rendered. Harmless when the shell is merely installed.
 if command -v caelestia-shell >/dev/null 2>&1; then
@@ -43,6 +41,8 @@ if pgrep -f '^/[^[:space:]]*/\.?noctalia(-wrapped)?$' >/dev/null 2>&1; then
   noctalia msg color-scheme-set custom riso >/dev/null 2>&1 || true
 fi
 
+# Shells that take the wallpaper over IPC get it here. DMS colors follow the
+# rendered dms.json on their own.
 bg=$(readlink -f "${XDG_STATE_HOME:-$HOME/.local/state}/riso/current/background" 2>/dev/null || true)
 if [ -n "$bg" ]; then
   if pgrep -f 'dms run|dms-shell' >/dev/null 2>&1; then

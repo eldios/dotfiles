@@ -40,7 +40,7 @@
       ];
     };
 
-    # Host-specific Home Manager config for eldios: GPU env, HiDPI, key remap.
+    # Host-specific Home Manager config for eldios: HiDPI, key remap.
     provides.eldios.homeManager = {
       imports = [
         ./_lele9iyoga/display.nix

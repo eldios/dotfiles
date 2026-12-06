@@ -32,7 +32,7 @@
       ])
       ++ (with pkgs.unstable; [
         # Programming & Nix
-        devenv # manage dev env like a ninja... they were good right?
+        devenv # declarative developer environments
       ]);
   };
 }

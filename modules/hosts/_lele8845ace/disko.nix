@@ -33,7 +33,7 @@
                 };
                 content = {
                   type = "btrfs";
-                  extraArgs = ["-f"]; # overwrite existing partitions
+                  extraArgs = ["-f"]; # mkfs.btrfs: overwrite an existing filesystem
                   subvolumes = {
                     "/os" = {
                       mountpoint = "/";

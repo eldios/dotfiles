@@ -1,6 +1,7 @@
 # Terminal emulators, plus the shell and multiplexer that only make sense
-# inside one: nushell and tmux. Each emulator reads its palette from the
-# theme riso renders, so a theme switch repaints every open window.
+# inside one: nushell and tmux. Alacritty, ghostty, kitty and rio read their
+# palette from the theme riso renders, so a theme switch repaints their open
+# windows.
 {
   den.aspects.terminals = {
     homeManager.imports = [

@@ -52,8 +52,8 @@ in {
     gc = {
       automatic = true;
       persistent = true;
-      # Not "weekly": that is Mon 00:00, the same instant as every other
-      # timer left at its daily/weekly default (fstrim, docker prune, scrub).
+      # Monday 02:30: before docker-image-prune at 04:00 and away from the
+      # weekend scrubs.
       dates = "Mon *-*-* 02:30:00";
       options = "--delete-older-than 31d";
     };
@@ -97,7 +97,6 @@ in {
       bantime = "24h"; # Ban IPs for one day on the first ban
       bantime-increment = {
         enable = true; # Enable increment of bantime after each violation
-        # formula = "ban.Time * math.exp(float(ban.Count+1)*banFactor)/math.exp(1*banFactor)";
         multipliers = "1 2 4 8 16 32 64";
         maxtime = "168h"; # Do not ban for more than 1 week
         overalljails = true; # Calculate the bantime based on all the violations
@@ -122,8 +121,8 @@ in {
 
     fstrim = {
       enable = true;
-      # Not "daily": that is 00:00, colliding with the weekly Mon 00:00
-      # timers. Trim through dm-crypt is slow when the disk is already busy.
+      # Not "daily" (00:00, shared with every default daily timer): trim
+      # through dm-crypt is slow when the disk is already busy.
       interval = "*-*-* 01:30:00";
     };
 
@@ -141,8 +140,8 @@ in {
   # The `nixu` alias (zsh.nix) is `nh os switch`: run as the regular user it
   # builds through nix-daemon, where the idle scheduling and memory limits
   # above apply. Also: `nh clean all --keep 5`, `nh search <pkg>`.
-  # nh.clean.enable left off because nix.gc.automatic above already
-  # handles GC weekly; nh would conflict with the warning.
+  # nh.clean stays off: nix.gc.automatic already collects garbage, and the nh
+  # module warns when both are enabled.
   programs.nh = {
     enable = true;
     flake = "/home/eldios/dotfiles";
@@ -210,7 +209,7 @@ in {
     dbus # make dbus-update-activation-environment available in the path
     glib # gsettings
 
-    # keyboard related stuff
+    # keyboards (qmk, via, vial), audio DSP firmware, video4linux tools, gvfs
     gvfs
     qmk
     qmk-udev-rules
@@ -240,7 +239,7 @@ in {
   security = {
     polkit.enable = true;
 
-    # sudo-rs: memory-safe Rust reimplementation of sudo, drop-in for our usage.
+    # sudo-rs: memory-safe sudo, a drop-in for the sudo features this config uses.
     sudo.enable = false;
     sudo-rs = {
       enable = true;

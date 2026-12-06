@@ -1,4 +1,4 @@
--- Window rules (port of the hyprlang windowrule blocks in extraConfig).
+-- Window rules.
 
 -- Tiling decides the layout: an app asking to open maximized (kitty does
 -- when its remembered state is maximized) is ignored, as in Omarchy's own

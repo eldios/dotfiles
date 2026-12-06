@@ -8,7 +8,7 @@
   };
 
   networking = {
-    usePredictableInterfaceNames = false; # We handle naming via systemd.network.links
+    usePredictableInterfaceNames = false; # Names come from systemd.network.links
     networkmanager = {
       enable = true;
       unmanaged = [];
@@ -33,13 +33,13 @@
       internalInterfaces = ["br0"];
     };
 
-    hostId = "d34d0007"; # random chars
+    hostId = "d34d0007"; # unique per host (ZFS pool ownership)
 
     firewall = {
       enable = true;
 
       allowedTCPPorts = [
-        24800 # default Barrier KVM software port
+        24800 # input-leap default port
         51820 # wireguard
       ];
       allowedUDPPorts = [

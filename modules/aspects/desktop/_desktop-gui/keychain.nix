@@ -11,7 +11,6 @@
       "--quiet"
       "--timeout"
       "1440"
-      #"--confirm"
     ];
   };
 }

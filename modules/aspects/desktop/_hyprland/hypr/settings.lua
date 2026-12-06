@@ -1,4 +1,4 @@
--- Core Hyprland options (port of the hyprlang `settings` tree).
+-- Core Hyprland options.
 
 hl.env("NIXOS_OZONE_WL", "1")
 hl.env("MOZ_ENABLE_WAYLAND", "1")

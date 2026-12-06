@@ -24,10 +24,9 @@
 #   shell-dispatch brightness-down screen brightness down
 #   shell-dispatch which           print the shell it would talk to
 #
-# Every shell here speaks the same shape, `<cli> ipc call <target> <method>`,
-# so this is a translation table rather than a protocol. The hardware keys
-# also work with no shell on screen, through wpctl and brightnessctl, only
-# without an OSD.
+# Each shell has its own CLI. This script maps one action name onto each of
+# them. The hardware keys also work with no shell on screen, through wpctl and
+# brightnessctl, only without an OSD.
 
 set -uo pipefail
 
@@ -64,8 +63,7 @@ active_shell() {
     echo omarchy
   elif command -v dms >/dev/null 2>&1 &&
     pgrep -f 'dms run|dms-shell' >/dev/null 2>&1; then
-    # No harmless IPC probe exists: every dms call acts. The command line is
-    # distinctive enough to trust.
+    # DMS is matched by its command line.
     echo dms
   elif command -v caelestia-shell >/dev/null 2>&1 &&
     timeout 1 caelestia-shell ipc call drawers list >/dev/null 2>&1; then
@@ -122,7 +120,7 @@ omarchy() {
 dms() {
   case "$1" in
     launcher|menu)   command dms ipc call spotlight toggle ;;
-    # The launcher runs nothing typed; a plugin could, tofi does today.
+    # The launcher cannot run typed text, so the prompt is tofi's.
     run)             run_with_tofi ;;
     clipboard)       command dms ipc call clipboard toggle ;;
     emoji)           command dms ipc call spotlight toggle ;;

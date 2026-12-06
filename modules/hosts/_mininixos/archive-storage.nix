@@ -34,7 +34,7 @@
     ];
   };
 
-  # Weekly scrub: on raid1 the scrub really repairs from the mirror
+  # Monthly scrub (system.nix): on raid1 it repairs from the mirror.
   services.btrfs.autoScrub.fileSystems = ["/archive"];
 }
 # vim: set ts=2 sw=2 et ai list nu

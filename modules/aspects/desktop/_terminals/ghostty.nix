@@ -11,7 +11,7 @@
         window-padding-y = 10;
         background-opacity = 0.95;
 
-        # Fonts (colors come from the omarchy theme via config-file below)
+        # Fonts (colors come from the riso theme via config-file below)
         font-family = "DejaVu Sans Mono";
         font-size = "12";
         font-feature = "calt liga";

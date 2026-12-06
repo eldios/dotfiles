@@ -1,5 +1,5 @@
-# Routine commands for this repo. Every tool they need is in the dev shell
-# (nix develop) and in the fleet's base profile (modules/aspects/_base).
+# Routine commands for this repo. Run them in the dev shell (nix develop);
+# prebuild also needs sops when FORGEJO_TOKEN is unset.
 
 default:
     @just --list
@@ -8,7 +8,7 @@ default:
 outdated:
     ./scripts/update-versions.sh --check all
 
-# Update one custom version: overlay pin + hashes, atomically, hash by hash
+# Update one custom-packaged version (overlay pin and hashes, or a tack tag pin)
 update pkg:
     nice -n 19 ./scripts/update-versions.sh {{pkg}}
 

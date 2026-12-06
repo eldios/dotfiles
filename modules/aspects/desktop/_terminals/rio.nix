@@ -5,7 +5,7 @@
 
       # Rio terminal settings
       settings = {
-        # Colors come from the current omarchy theme via themes/omarchy.toml
+        # Colors come from the current riso theme via themes/omarchy.toml
         # (symlinked below to current/theme/rio.toml). Rio reloads on config change.
         theme = "omarchy";
 
@@ -20,7 +20,7 @@
           background-opacity = 0.95;
         };
 
-        # Fonts (colors are themed by omarchy, fonts are not)
+        # Fonts (colors are themed by riso, fonts are not)
         font = {
           normal = {
             family = "DejaVu Sans Mono";
@@ -103,7 +103,7 @@
     };
   };
 
-  # Point rio's "omarchy" theme at the file the theme renders. Out-of-store
+  # Point rio's "omarchy" theme at the file riso renders. Out-of-store
   # symlink so the runtime theme swap is picked up without a rebuild.
   home.file.".config/rio/themes/omarchy.toml".source =
     config.lib.file.mkOutOfStoreSymlink

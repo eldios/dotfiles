@@ -34,15 +34,14 @@
     # wins the default route on metric. Only br0 asks for a lease, declared below.
     useDHCP = false;
 
-    usePredictableInterfaceNames = false; # We handle naming via systemd.network.links
+    usePredictableInterfaceNames = false; # Names come from systemd.network.links
     networkmanager = {
       enable = true;
       # type:ethernet keeps any wired NIC not declared here (a dock, a USB
       # adapter) without a lease and a default route that would beat br0.
       unmanaged = ["type:ethernet" "eno0" "eno0.50" "br0" "br50" "lan13" "br13"];
-      # No insertNameservers here: it lands ahead of 127.0.0.1 in resolv.conf,
-      # so every host query skips the local cache. The public resolvers it used
-      # to pin are dnsmasq upstreams instead, declared at the top of this file.
+      # No insertNameservers: it lands ahead of 127.0.0.1 in resolv.conf and
+      # bypasses the cache; public fallbacks are dnsmasq upstreams (top of file).
     };
 
     interfaces = {
@@ -103,16 +102,16 @@
       };
     };
 
-    hostId = "d34d0003"; # random chars
+    hostId = "d34d0003"; # unique per host (ZFS pool ownership)
 
     firewall = {
       enable = true;
       allowedTCPPorts = [
         8095 # Music Assistant web UI, used by traefik
-        8188 # ComfyUI firwall access
+        8188 # ComfyUI
         8971 # Frigate authenticated UI, reached by traefik
         9100 # node-exporter, used by prometheus
-        11434 # ollama firewall access
+        11434 # ollama API
       ];
       checkReversePath = false;
       trustedInterfaces = ["br0" "br50"];

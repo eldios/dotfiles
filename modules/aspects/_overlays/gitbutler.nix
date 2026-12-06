@@ -1,9 +1,8 @@
 # GitButler as one package. The Tauri GUI binary is multi-call (`builtin-but`),
-# so it also acts as the `but` CLI/TUI when invoked by that name. We add the
+# so it also acts as the `but` CLI/TUI when invoked by that name. This adds the
 # `but` and `gitbutler` symlinks to it - upstream's Linux .deb does the same
 # `but -> gitbutler-tauri` symlink; nixpkgs ships only `gitbutler-tauri`.
-# To bump: set `version`, then refresh the src/cargoDeps/pnpmDeps hashes from
-# the hash-mismatch errors on rebuild.
+# Bumped by scripts/update-versions.sh gitbutler.
 # Upstream tags: https://github.com/gitbutlerapp/gitbutler/tags
 final: _prev: let
   version = "0.23.5";
@@ -44,9 +43,8 @@ in {
     # aws-lc-sys crate.
     dontCargoUseSystemLibs = true;
 
-    # nixpkgs' 0.19.9 postPatch lists `gitbutler-git-setsid` in externalBin, but
-    # upstream dropped that binary; Linux release builds ship askpass only and
-    # enable `builtin-but` (scripts/release.sh in the gitbutler repo).
+    # Release builds ship only the askpass helper and enable `builtin-but`
+    # (scripts/release.sh upstream); the updater stays off under Nix.
     postPatch = ''
       tauriConfRelease="crates/gitbutler-tauri/tauri.conf.release.json"
       jq '.

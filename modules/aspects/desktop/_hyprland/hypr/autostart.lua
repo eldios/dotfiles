@@ -1,4 +1,4 @@
--- Startup commands (port of the hyprlang exec-once list).
+-- Startup commands.
 
 local bin = "/etc/profiles/per-user/eldios/bin/"
 

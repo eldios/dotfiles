@@ -56,7 +56,7 @@ in {
         nil # Nix LSP
         nodejs
         typescript
-        # LSPs formerly from Mason, now Nix-native (see plugins/no-mason.lua)
+        # LSPs from Nix instead of Mason (see plugins/no-mason.lua)
         rust-analyzer
         gopls
         delve
@@ -77,7 +77,7 @@ in {
         vscode-langservers-extracted # json/html/css/eslint
         jdt-language-server
         ruby-lsp
-        # formatters + linters (Mason to Nix)
+        # formatters and linters
         prettierd
         stylua
         shfmt

@@ -14,8 +14,8 @@
 # switching a matter of stopping processes rather than rebuilding. The choice
 # is remembered, and the session autostart honours it at the next login.
 #
-# Processes are started by absolute path and matched by that path, so that
-# the running instance can be found and stopped on the next switch.
+# Processes are matched by command line, anchored where a client invocation
+# could otherwise match.
 
 set -uo pipefail
 
@@ -33,10 +33,9 @@ where() { command -v "$1" 2>/dev/null; }
 
 running() { pgrep -f "$1" >/dev/null 2>&1; }
 
-# What identifies each shell once it is up. Anchored, so a caller that merely
-# mentions one of these names is not mistaken for the process itself. A script
-# is anchored at the end because its command line carries the interpreter
-# first: "bash /nix/store/.../omarchy-launch-shell".
+# What identifies each shell once it is up. A script is anchored at the end
+# because its command line carries the interpreter first:
+# "bash /nix/store/.../omarchy-launch-shell".
 readonly OMARCHY_SUPERVISOR='/omarchy-launch-shell$'
 readonly OMARCHY_SHELL='^quickshell .*-p '
 readonly OMARCHY_PATTERN="$OMARCHY_SUPERVISOR|$OMARCHY_SHELL"

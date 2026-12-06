@@ -6,7 +6,7 @@
 #   p3: rest  LUKS "M" -> BTRFS with subvolumes
 #
 # disko handles partition layout + LUKS device declaration + BTRFS subvolumes;
-# how "M" is unlocked at boot is declared in boot.nix.
+# "M" is unlocked at boot by the clevis-unlock aspect (see boot.nix).
 {lib, ...}: {
   disko.devices = {
     disk = {

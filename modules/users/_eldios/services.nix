@@ -1,5 +1,5 @@
 {...}: {
-  # Nicely reload system units when changing configs
+  # Start, stop and restart changed user units on switch.
   systemd.user.startServices = "sd-switch";
 
   services = {

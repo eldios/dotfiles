@@ -10,8 +10,7 @@
 # (the agent account's SSH signing key, so the lock commit is verified),
 # MULTICA_SERVER (URL of the server whose release the multica pin follows)
 # and GH_API_TOKEN (a GitHub token with read access to public repositories).
-# The keys either as the key file itself or base64-encoded on one line, which
-# survives the secret form.
+# Each key may be the key file itself or its base64 encoding on one line.
 
 name: prebuild
 

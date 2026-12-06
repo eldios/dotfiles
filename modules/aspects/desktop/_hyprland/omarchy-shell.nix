@@ -89,8 +89,7 @@
       echo 'export RISO_CAROUSEL_APPLY=omarchy-theme-set'
       echo "export RISO_CAROUSEL_APPLY_BG=$out/bin/riso-background-apply"
       echo 'export PATH=${omarchyRoot}/bin:/etc/profiles/per-user/${config.home.username}/bin:$PATH'
-      # The wrapper's argument contract stays: no argument means themes,
-      # "backgrounds" means backgrounds; picking is a mode of set now.
+      # No argument picks a theme, "backgrounds" picks a background.
       echo 'case "''${1:-themes}" in'
       echo '  backgrounds) exec ${lib.getExe pkgs.riso} backgrounds set --gui ;;'
       echo '  *)           exec ${lib.getExe pkgs.riso} theme set --gui ;;'
@@ -178,10 +177,8 @@
     done
   '';
 
-  # Monitors stay declarative in Nix and are emitted as Lua, so a host keeps
-  # describing its layout through wayland.windowManager.hyprland.settings.monitor
-  # whichever desktop it runs. Hyprland's string form is
-  # "<output>,<mode>,<position>,<scale>".
+  # Monitors stay declarative in Nix and are emitted as Lua: each host lists
+  # them in desktop.hyprland.monitors as "<output>,<mode>,<position>,<scale>".
   monitorLine = spec: let
     parts = lib.splitString "," spec;
     field = index: lib.elemAt parts index;
@@ -232,7 +229,7 @@
   # reading the profile, so the variable is absent, the fallback does not exist
   # here, and the failing dofile aborts the whole config: no bindings, no
   # autostart. The store path is known at build time, so nothing below depends
-  # on the environment. envs.lua exports it again for child processes.
+  # on the environment. hl.env exports it for child processes.
   hyprlandLua = ''
     local home = os.getenv("HOME")
 
@@ -286,8 +283,8 @@
   '';
 in {
   # Hyprland's monitor layout, declared per host and emitted as monitors.lua.
-  # Our own option: the home-manager hyprland module and its hyprlang
-  # generation are not used at all.
+  # Declared here because the home-manager hyprland module and its hyprlang
+  # generation are not used.
   options.desktop.hyprland.monitors = lib.mkOption {
     type = lib.types.listOf lib.types.str;
     default = [];
@@ -296,9 +293,7 @@ in {
 
   config = {
     home.packages = [
-      # The desktop shell itself. Upstream builds against quickshell-git; 0.3.0
-      # is what nixpkgs carries, and only `quickshell kill` is known to differ,
-      # which affects omarchy-restart-shell rather than the running shell.
+      # The desktop shell itself.
       pkgs.quickshell
 
       # Renders themes into the files the shell reads. Low priority: the
@@ -328,13 +323,12 @@ in {
     };
 
     # Upstream's env-bootstrap prepends this whenever OMARCHY_PATH is not the
-    # packaged location, which is exactly our case.
+    # packaged location, as here.
     home.sessionPath = ["${omarchyRoot}/bin"];
 
-    # Hyprland configuration follows upstream's layering rather than replacing
-    # it: hyprland.lua bootstraps the Lua path, loads Omarchy's defaults, then
-    # loads these five files. Defaults improve with each release without
-    # rewriting anything here, which is the whole point of the arrangement.
+    # hyprland.lua sets up the Lua path, loads Omarchy's helper layer, this
+    # session's own modules, then Omarchy's toggle loader. No upstream
+    # bindings or settings are used.
     xdg.configFile = {
       # This module owns the entrypoint because only it knows the helper
       # layer's store path; the modules it loads come from hyprland.nix.

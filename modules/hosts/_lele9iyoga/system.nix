@@ -14,9 +14,8 @@
     btrfs = {
       autoScrub = {
         enable = true;
-        # Not "weekly" (Mon 00:00): that collides with nix-gc, fstrim and
-        # docker prune. Scrub is the heaviest job (hours), so it gets its
-        # own day.
+        # Saturday: scrub runs for hours and gets a day without nix-gc or
+        # docker-image-prune.
         interval = "Sat *-*-* 05:30:00";
       };
     };

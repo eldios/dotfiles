@@ -14,7 +14,7 @@
       den.aspects.tang-server
       den.aspects.clevis-unlock
       den.aspects.backup-server
-      # The MCP server fleet runs here too, without the desktop AI clients.
+      # MCP client configuration and tokens, without the agent CLIs.
       den.aspects.ai-tools.mcp-servers
     ];
 

@@ -137,17 +137,16 @@ in {
 
   # The session config is Lua: the entrypoint comes from omarchy-shell.nix,
   # which resolves the helper layer's store path, and these are the modules it
-  # loads. hyprland.conf below carries nothing but the monitor layout.
+  # loads. The monitor layout is monitors.lua, also from omarchy-shell.nix.
   xdg.configFile."hypr/lua/settings.lua".source = ./hypr/settings.lua;
   xdg.configFile."hypr/lua/bindings.lua".source = ./hypr/bindings.lua;
   xdg.configFile."hypr/lua/windows.lua".source = ./hypr/windows.lua;
   xdg.configFile."hypr/lua/autostart.lua".source = ./hypr/autostart.lua;
   xdg.configFile."hypr/lua/hyprlang_compat.lua".source = ./hypr/hyprlang-compat.lua;
 
-  # xdg-desktop-portal-hyprland: tick "allow restore token" by default so the
-  # share picker remembers the selection. Screen-share apps (Chromium/Electron)
-  # can then restore it instead of re-prompting, which is what made Discord/
-  # Vivaldi require selecting the same window twice.
+  # xdg-desktop-portal-hyprland: allow restore tokens by default, so
+  # Chromium/Electron screen-share apps reuse the last selection instead of
+  # prompting again.
   xdg.configFile."hypr/xdph.conf".text = ''
     screencopy {
       allow_token_by_default = true
