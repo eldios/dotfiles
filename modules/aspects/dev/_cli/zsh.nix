@@ -105,6 +105,8 @@ in {
         nixuo = "nice -n 19 nh os switch -- --option substituters 'https://cache.nixos.org https://nix-community.cachix.org'"; # offline/outside - skip local cache
         nixU = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixu"; # also updates every pin first
         nixUo = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixuo"; # outside network
+        nixb = "nice -n 19 nh os boot"; # build and make it the boot default, active from the next reboot
+        nixB = "TACK_DIR=$HOME/dotfiles/.tack tack update && nixb"; # also updates every pin first
         "nixu.old" = "sudo nice -n 19 nixos-rebuild switch --flake $HOME/dotfiles"; # 'sudo' and 'nixos-rebuild' assumed in PATH
         "nixuo.old" = "sudo nice -n 19 nixos-rebuild switch --flake $HOME/dotfiles --option substituters 'https://cache.nixos.org https://nix-community.cachix.org'"; # offline/outside - skip local cache
         # pin update as the user: a root-owned lock cannot be committed
