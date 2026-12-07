@@ -3,11 +3,13 @@
 # Enabled on the always-on home hosts (mininixos, lele8845ace) so each can
 # auto-unlock the other over the LAN at boot. Restricted to the local subnet:
 # the JWE is useless without a reachable Tang, but defence in depth is cheap.
-{...}: {
+{inputs, ...}: let
+  inherit (import "${inputs.secrets}/network.nix") lan;
+in {
   services.tang = {
     enable = true;
     listenStream = ["7654"];
-    ipAddressAllow = ["192.168.152.0/21"];
+    ipAddressAllow = [lan.cidr];
   };
 
   # Tang must be reachable on the LAN regardless of which interface holds the

@@ -231,9 +231,9 @@
     "type": "git",
     "url": "ssh://git@github.com/eldios/secrets.git",
     "ref": "refs/heads/main",
-    "rev": "3418506f45e642505c4ff359b6ac98b723e823c6",
-    "narHash": "sha256-5uem2jtd9t6NRhRsiyMGXNoME3oRrOzdKyzbJvYKZbo=",
-    "lastModified": 1796604576
+    "rev": "4b1c2979a43f46593f8f10d4f23aad856dac3835",
+    "narHash": "sha256-VRe+6P9zLN/UAE8fV9u9gd9XR9HQJArc7Jja4J9em6c=",
+    "lastModified": 1796639946
   },
   "sops-nix": {
     "type": "github",

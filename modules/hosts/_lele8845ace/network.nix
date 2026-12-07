@@ -1,4 +1,6 @@
-{
+{inputs, ...}: let
+  inherit (import "${inputs.secrets}/network.nix") lan;
+in {
   # Rename interfaces based on MAC address to predictable names
   systemd.network.links = {
     "10-eno0" = {
@@ -40,8 +42,8 @@
         # Static IP: stable address for Clevis/Tang (also reused in initrd).
         ipv4.addresses = [
           {
-            address = "192.168.155.40";
-            prefixLength = 21;
+            address = lan.hosts.lele8845ace;
+            inherit (lan) prefixLength;
           }
         ];
       };

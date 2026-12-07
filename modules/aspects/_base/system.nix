@@ -5,6 +5,7 @@
   lib,
   ...
 }: let
+  inherit (import "${inputs.secrets}/network.nix") lan;
   binDir = "/etc/profiles/per-user/eldios/bin";
 in {
   zramSwap = {
@@ -81,10 +82,8 @@ in {
       enable = true;
       # Ban IP after 5 failures
       maxretry = 5;
-      ignoreIP = [
-        # Whitelist some subnets
-        "192.168.152.0/21"
-      ];
+      # The home LAN is never banned.
+      ignoreIP = [lan.cidr];
       bantime = "24h"; # Ban IPs for one day on the first ban
       bantime-increment = {
         enable = true; # Enable increment of bantime after each violation

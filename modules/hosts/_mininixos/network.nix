@@ -1,4 +1,10 @@
-{lib, ...}: {
+{
+  inputs,
+  lib,
+  ...
+}: let
+  inherit (import "${inputs.secrets}/network.nix") lan;
+in {
   # Public fallback resolvers, kept because DNS on the LAN gateways has proven
   # unreliable here. Last in the list: with strict-order (dns aspect) they are
   # asked only when the LAN servers do not answer, so local zones keep
@@ -55,8 +61,8 @@
         useDHCP = true;
         ipv4.addresses = [
           {
-            address = "192.168.155.111";
-            prefixLength = 21;
+            address = lan.hosts.mininixos;
+            inherit (lan) prefixLength;
           }
         ];
       };
@@ -71,7 +77,7 @@
         # No IP needed on host - VMs will use this bridge
       };
 
-      # USB dongle wired to a UDM port on VLAN 13 (isolation network)
+      # USB dongle on VLAN 13 (isolation network)
       lan13 = {
         # No IP: the host stays off the isolation network, bsdino reaches it
         # through br13 and is routed by the gateway
