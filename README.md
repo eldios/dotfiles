@@ -34,7 +34,9 @@ Once the config is active, the `nixu` alias does the same through
 
 ```
 dotfiles/
-├── flake.nix                # Inputs; every file under modules/ is a den module
+├── flake.nix                # Entry point; inputs come from .tack/,
+│                            # every file under modules/ is a den module
+├── .tack/                   # Input pins: pins.toml, pins.lock.json
 ├── modules/
 │   ├── den.nix              # den wiring shared by every host and user
 │   ├── hosts.nix            # The hosts that exist, with their users
@@ -45,7 +47,8 @@ dotfiles/
 │   ├── hosts/<host>.nix     # Which aspects each host includes
 │   └── users/<user>.nix     # Users are aspects too
 ├── docs/                    # Guides
-├── scripts/                 # Version bumps for the pinned overlays
+├── scripts/                 # Custom package version updates, prebuild dispatch
+├── .forgejo/workflows/      # Nightly prebuild of every host
 └── Justfile                 # Routine commands
 ```
 
@@ -73,8 +76,9 @@ account itself, and `host-aspects`, which hands the user the Home Manager half
 of every aspect the host includes. Configuration that belongs to one user on
 one host goes through `provides.<user>.homeManager` in the host's aspect.
 
-Secrets come from a private repo through the `secrets` flake input, consumed
-by sops-nix; there is no `secrets/` directory here.
+Secrets come from a private repo through the `secrets` input (a tack pin in
+`.tack/pins.toml`), consumed by sops-nix; there is no `secrets/` directory
+here.
 
 ## Hosts
 

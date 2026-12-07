@@ -22,14 +22,15 @@ Each consumer reads its fragment from `current/theme/`:
 - **ghostty** reads `ghostty.conf` through `config-file` and reloads on SIGUSR2.
 - **kitty** includes `kitty.conf` and reloads on SIGUSR1.
 - **rio** uses `theme = "omarchy"`, a symlink from `~/.config/rio/themes/omarchy.toml` to `rio.toml`.
-- **waybar** imports `waybar.css`, then `~/.config/riso/overrides/waybar.css`; bar position and size come from `~/.config/riso/overrides/waybar-config.json`.
-- **mako** includes `mako.ini`; **hyprlock** sources `hyprlock.conf` and shows `current/background`.
-- **hyprland** loads `hyprland.lua` from the state tree, then applies the theme's `hyprland.conf` through `hyprlang_compat.lua`.
-- **btop**, **DankMaterialShell**, **Caelestia** and **Noctalia** are pointed once at `btop.theme`, `dms.json`, `caelestia.json` and `noctalia.json` by activation hooks.
+- **hyprlock** sources `hyprlock.conf` and shows `current/background`.
+- **hyprland** loads `hyprland.lua` from the state tree, then applies the theme's `hyprland.conf` through `hyprlang_compat.lua`, then loads `~/.config/riso/overrides/hypr.lua` when it exists.
+- **neovim** loads `neovim.lua` as a plugin spec through the `~/.config/nvim/lua/plugins/theme.lua` symlink, at its next start.
+- **btop**, **DankMaterialShell** and **Noctalia** are pointed at `btop.theme`, `dms.json` and `noctalia.json` by activation hooks: a setting in `btop.conf` and in the DMS `settings.json`, a palette symlink for Noctalia.
+- **Caelestia** gets `caelestia.json` copied to `~/.local/state/caelestia/scheme.json` by `omarchy-theme-set` on each theme set.
 
-The override files are real files seeded once and never rewritten, so edits
-survive both a theme switch and a rebuild. Fonts are set directly in each
-module; they are not part of the theme.
+The alacritty override is a real file seeded once and never rewritten, so
+edits survive both a theme switch and a rebuild. Fonts are set directly in
+each module; they are not part of the theme.
 
 ## Switch theme
 
@@ -39,17 +40,17 @@ From a terminal:
 
 ```bash
 omarchy-theme-set <theme-name>     # render, then notify every running consumer
-riso-theme-menu                    # pick from `riso theme list` in walker
 riso theme list
 ```
 
 `omarchy-theme-set` is this repo's stand-in for the upstream script
 (`modules/aspects/desktop/_hyprland/hypr/omarchy-theme-set.sh`): it calls
-`riso-apply`, signals ghostty and kitty, reloads mako, touches the alacritty
-override so open windows re-read the chain, and hands the colour scheme and the
-wallpaper to whichever shell is running. `riso` on PATH is a wrapper that
-carries the same hooks, so `riso theme set <name>` from a terminal applies
-fully as well.
+`riso-apply`, sends SIGUSR2 to ghostty and SIGUSR1 to kitty, touches the
+alacritty override so open windows re-read the chain, copies the Caelestia
+scheme, makes a running Noctalia reload its palette, and hands the wallpaper to
+DankMaterialShell, Caelestia or Noctalia when one of them is running. `riso` on
+PATH is a wrapper that points the pickers at the same script, so
+`riso theme set --gui` or `--tui` from a terminal applies fully as well.
 
 ## Desktop stacks
 
@@ -58,7 +59,6 @@ stopping processes, not rebuilding
 (`modules/aspects/desktop/_hyprland/hypr/desktop-switch.sh`):
 
 ```bash
-desktop-switch classic     # waybar + walker + mako + swayosd, wallpaper via swaybg
 desktop-switch omarchy     # Omarchy 4, one Quickshell process
 desktop-switch dms         # DankMaterialShell
 desktop-switch caelestia   # Caelestia
@@ -69,7 +69,7 @@ desktop-switch list        # which ones are installed
 ```
 
 The choice is written to `~/.local/state/desktop-stack`; the Hyprland
-autostart reads it at login (`classic` when unset) and runs `retheme` once the
+autostart reads it at login (`omarchy` when unset) and runs `retheme` once the
 shell is up. A switch that cannot start its target falls back to the first
 installed stack rather than leaving the screen bare.
 

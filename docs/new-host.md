@@ -20,14 +20,23 @@ Users default to a Home Manager environment (`den.schema.user.classes` in
 names the root LUKS mapper and is required only when the host includes the
 `clevis-unlock` aspect, which reads it.
 
+The `eldios` user aspect (`modules/users/eldios.nix`) reads `<host>.yaml` from
+the `secrets` input when the host is evaluated, so that file has to exist in
+the secrets repo, and the pin has to be updated with `tack update secrets`,
+before the host evaluates. sops-nix decrypts with the host ssh key
+(`/etc/ssh/ssh_host_ed25519_key`) or the age key in `/etc/sops/key.txt`
+(`modules/aspects/_sops.nix`), so the secrets files have to be encrypted for
+one of them.
+
 ## 2. Write the host aspect
 
 Create `modules/hosts/<host>.nix` with the include list. Every host includes
 `base`, `sops`, `locale`, `overlays`, `dns`, `nix-cache`, `virtualisation` and
 `neovim`. A desktop adds `audio`, `desktop-gui`, `terminals`, `hyprland`, `gdm`,
 `printing`, `ai-tools` and one `gpu-*` aspect (`gpu-amd`, `gpu-intel`,
-`gpu-nvidia`); a laptop adds `laptop`. Users are not listed: den applies the
-aspects of the users declared in `hosts.nix`.
+`gpu-nvidia`), with `gaming`, `media-production` and
+`ai-tools.multica-desktop` as optional extras; a laptop adds `laptop`. Users
+are not listed: den applies the aspects of the users declared in `hosts.nix`.
 
 ```nix
 {den, ...}: {
@@ -90,7 +99,7 @@ directory and are imported through `provides.<user>.homeManager`.
 just eval-all
 
 # Build only
-sudo nixos-rebuild build --flake .#new-hostname
+nixos-rebuild build --flake .#new-hostname
 
 # VM test
 nixos-rebuild build-vm --flake .#new-hostname
@@ -102,3 +111,6 @@ nixos-rebuild build-vm --flake .#new-hostname
 ```bash
 sudo nixos-rebuild switch --flake .#new-hostname
 ```
+
+The nightly prebuild builds the hosts named in `HOSTS` in
+`.forgejo/workflows/prebuild.yml`; add the new one there to have it covered.

@@ -6,3 +6,7 @@
 .claude/
 *.claude
 .claude.json
+
+# Nix build output links
+result
+result-*

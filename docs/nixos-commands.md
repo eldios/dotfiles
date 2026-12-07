@@ -7,33 +7,46 @@ Defined in `modules/aspects/dev/_cli/zsh.nix`. `nh` reads the flake path from
 
 ```bash
 nixu    # nh os switch (build as user through nix-daemon, sudo only to activate)
-nixU    # tack update, then nh os switch (updates every pin first)
+nixU    # tack update, then nixu (updates every pin first)
 nixuo   # nixu with only the public caches (outside the home network)
+nixUo   # tack update, then nixuo
+nixb    # nh os boot: build and make it the boot default, active after the next reboot
+nixB    # tack update, then nixb
 nixe    # $EDITOR ~/dotfiles
+nixa    # nixe && nixu
+nixA    # nixe && nixU
 hmu     # nh home switch -b backup
 hmU     # nixu && hmu
+hme     # home-manager edit
+hma     # hme && hmu
+hmA     # hme && hmU
 hmc     # home-manager expire-generations '-7 days' && nix-store --gc
 nixs    # nix search nixpkgs
 ```
 
-The `*.old` variants of `nixu`, `nixU` and `hm-update` run the plain
-`nixos-rebuild` and `home-manager` commands.
+The `*.old` variants of `nixu`, `nixuo`, `nixU`, `nixUo` and `hm-update` run
+the plain `nixos-rebuild` and `home-manager` commands.
 
 ## Repo recipes
 
 ```bash
 just eval-all       # evaluate every host toplevel, catches errors before a switch
 just outdated       # which custom-packaged versions are behind upstream
-just update <pkg>   # bump one pinned overlay: version, hashes, eval check
-just update-all     # the same for every pin, in sequence
+just update <pkg>   # bump one custom-packaged version: version, hashes, eval check
+just update-all     # the same for every custom-packaged version, in sequence
 just fmt            # nix fmt
+just fmt-check      # check formatting, write nothing
 just lint           # shellcheck scripts/*.sh
+just ci             # fmt-check, lint and eval-all
+just prebuild       # start the nightly prebuild on Forgejo, print the run URL
 ```
 
 `outdated` and `update` drive `scripts/update-versions.sh`; the packages it
 knows are listed in its usage line. `nix develop` provides the tools the
 scripts need. `multica` also needs `MULTICA_SERVER` in the environment, set to
-the URL of the self-hosted server.
+the URL of the self-hosted server. `prebuild` runs
+`scripts/prebuild-dispatch.sh`, which takes its token from `FORGEJO_TOKEN` and
+otherwise decrypts it with `sops`, a tool the dev shell does not provide.
 
 ## Finding packages
 
@@ -127,10 +140,11 @@ nix-prefetch-url https://example.com/file.tar.gz
 ## Debug
 
 ```bash
-nix build -L .#package           # verbose
-nix build --keep-failed .#package # keep build dir
-cd /tmp/nix-build-*
+nix build -L .#nixosConfigurations.<host>.pkgs.<package>             # verbose
+nix build --keep-failed .#nixosConfigurations.<host>.pkgs.<package>  # keep build dir
 ```
+
+The failure message names the kept directory, under `/nix/var/nix/builds`.
 
 ## Maintenance
 
