@@ -10,7 +10,7 @@
   services = {
     hardware = {
       openrgb = {
-        enable = false; # disabled since mbed-tls is insecure for now
+        enable = false;
         motherboard = "amd";
         package = pkgs.openrgb-with-all-plugins;
       };

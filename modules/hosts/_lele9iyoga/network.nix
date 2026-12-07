@@ -40,7 +40,6 @@
 
       allowedTCPPorts = [
         24800 # input-leap default port
-        51820 # wireguard
       ];
       allowedUDPPorts = [
         51820 # wireguard

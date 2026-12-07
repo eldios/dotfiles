@@ -117,8 +117,7 @@ in {
     alias lg = ${pkgs.lazygit}/bin/lazygit
     # Same nh commands as the zsh aliases: builds go through nix-daemon at
     # idle priority and sudo is only used for the activation step.
-    alias nixU = nice -n 19 nh os switch --update
-    alias nixUo = nice -n 19 nh os switch --update -- --option substituters 'https://cache.nixos.org https://nix-community.cachix.org'
+    alias nixb = nice -n 19 nh os boot
     alias nixs = nice -n 19 nix search nixpkgs
     alias nixu = nice -n 19 nh os switch
     alias nixuo = nice -n 19 nh os switch -- --option substituters 'https://cache.nixos.org https://nix-community.cachix.org'
@@ -126,6 +125,10 @@ in {
     # Command sequences are defs, not aliases: an alias body is one command
     # line, so `a and b` would hand "and b" to a as arguments. A failing
     # external stops the block, which gives these the zsh `&&` behaviour.
+    def tack-update [] { with-env {TACK_DIR: $"($env.HOME)/dotfiles/.tack"} { tack update } }
+    def nixU [] { tack-update; nixu }
+    def nixUo [] { tack-update; nixuo }
+    def nixB [] { tack-update; nixb }
     def hm-cleanup [] { hm expire-generations '-7 days'; nix-store --gc }
     def hmc [] { hm-cleanup }
     def hmU [] { nixu; hm-update }

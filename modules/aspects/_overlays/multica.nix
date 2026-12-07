@@ -20,13 +20,6 @@ in {
       hash = "sha256-VT3JUI4U9C9zWJhDFGU62n/lo6bSjckiB2CdOG6f430=";
     };
     vendorHash = "sha256-W3bHgeD4Q1p5X7XZmOAq4FyrtJF3684EmJV9ZaFnZxE=";
-    # go.mod asks for Go 1.26.9, newer than any Nixpkgs toolchain so far; a
-    # patch release changes no language or API. Drop once Nixpkgs has it.
-    postPatch =
-      (old.postPatch or "")
-      + ''
-        substituteInPlace go.mod --replace-fail "go 1.26.9" "go 1.26.8"
-      '';
   });
   # Built from the multica release above, so its pnpm dependencies follow it.
   multica-desktop = (upstream.multica-desktop.override {inherit (final) multica;}).overrideAttrs (old: {

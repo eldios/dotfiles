@@ -4,7 +4,6 @@
   pkgs,
   ...
 }: let
-  hyprlock = "${pkgs.hyprlock}/bin/hyprlock";
   # Follow the host PAM stack: when pam_fprintd is present, hyprlock must
   # drive it itself (password and fingerprint in parallel); with it absent,
   # its own fingerprint support stays off.
@@ -69,10 +68,6 @@ in {
     auth {
       fingerprint:enabled = ${lib.boolToString fprint}
     }
-  '';
-
-  wayland.windowManager.hyprland.extraConfig = ''
-    bind = $mod CTRL, Q, exec, ${hyprlock}
   '';
 }
 # vim: set ts=2 sw=2 et ai list nu

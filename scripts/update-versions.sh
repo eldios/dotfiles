@@ -162,7 +162,7 @@ update_multica() {
   replace "$f" "${hashes[0]}" "$new"
   log "src ok, resolving vendorHash"
   replace "$f" "${hashes[1]}" "$FAKE"
-  new=$(fod_hash multica.goModules) || { log "vendorHash not found (check the go.mod postPatch)"; return 1; }
+  new=$(fod_hash multica.goModules) || { log "vendorHash not found"; return 1; }
   replace "$f" "$FAKE" "$new"
   log "vendorHash ok, resolving the desktop app's pnpm deps"
   hashes[2]=$(grep -oP 'outputHash = "\Ksha256-[^"]+' "$f")
