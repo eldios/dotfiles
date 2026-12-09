@@ -31,6 +31,10 @@ _final: prev: {
   # tool itself. Drop once nixpkgs sets subPackages for them.
   terragrunt = prev.terragrunt.overrideAttrs {subPackages = ["."];};
   immich-go = prev.immich-go.overrideAttrs {subPackages = ["."];};
+
+  # syncthingtray 2.1.7 fails ConnectionTests::testConnection at build time
+  # on nixos-26.11 (NixOS/nixpkgs#599673). Drop once nixpkgs builds it again.
+  syncthingtray = prev.syncthingtray.overrideAttrs {doCheck = false;};
 }
 # vim: set ts=2 sw=2 et ai list nu
 
