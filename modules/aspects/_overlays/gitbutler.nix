@@ -35,7 +35,15 @@ in {
     # for a system libgit2-experimental (GIT_EXPERIMENTAL_SHA256), which
     # nixpkgs does not ship. Build the vendored, sha256-enabled libgit2
     # instead of forcing the system one.
-    env = prev.env // {LIBGIT2_NO_VENDOR = 0;};
+    # OpenSSL stays the system one: with cargoSetupHook's defaults off
+    # (below) openssl-sys would otherwise build its vendored copy, which
+    # needs perl.
+    env =
+      prev.env
+      // {
+        LIBGIT2_NO_VENDOR = 0;
+        OPENSSL_NO_VENDOR = 1;
+      };
 
     # cargoSetupHook otherwise exports LIBGIT2_NO_VENDOR=1 and
     # AWS_LC_SYS_USE_SYSTEM=1 at preConfigure, over the values in `env`;
