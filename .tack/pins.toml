@@ -68,6 +68,9 @@ names = ["flake-compat"]
 [inputs.caelestia-shell]
 url = "github:caelestia-dots/shell"
 
+[inputs.caelestia-shell.follows]
+quickshell = "quickshell"
+
 [inputs.claude-code-overlay]
 url = "github:ryoppippi/claude-code-overlay"
 
@@ -134,6 +137,10 @@ exclude_follow = ["nixpkgs"]
 url = "github:omacom/omarchy"
 tag = "v{version}"
 type = "fetch"
+
+[inputs.quickshell]
+# The GitHub mirror of the upstream forge, which is a single self-hosted server.
+url = "github:quickshell-mirror/quickshell"
 
 [inputs.riso]
 url = "github:eldios/riso"
