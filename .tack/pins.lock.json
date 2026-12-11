@@ -31,36 +31,36 @@
     "type": "github",
     "owner": "caelestia-dots",
     "repo": "shell",
-    "rev": "466aaaf5bc9ce2adf73e590ca0f8f45f69d7f2a3",
-    "narHash": "sha256-I1kzpVNCa7hxOOmOoDwgoJo9JK21FHECT4xnrTT6fZs=",
-    "lastModified": 1796710957,
+    "rev": "795e435086ecc938d3d2cdaede42a0dcaf081170",
+    "narHash": "sha256-rIxkA9KXCQB3qtvbGmG5jZuOA5Ns52Nqg34nWQZPn2o=",
+    "lastModified": 1796905471,
     "public": true
   },
   "claude-code-overlay": {
     "type": "github",
     "owner": "ryoppippi",
     "repo": "claude-code-overlay",
-    "rev": "1019c7e69748a5aac682b1fadb23d77ef2fa8729",
-    "narHash": "sha256-CRZgwgIMv6m9Hp67x4qEsUHbRFc0m4svzM4pS++Rthk=",
-    "lastModified": 1796842859,
+    "rev": "30ceac4ef8f1902d5472bfc25fc42b19688a6cb6",
+    "narHash": "sha256-iC/5D9ukxmnHCxMVe3egA51KIzP/3wkY5KlkaYMVWVo=",
+    "lastModified": 1796932864,
     "public": true
   },
   "codex-cli-nix": {
     "type": "github",
     "owner": "sadjow",
     "repo": "codex-cli-nix",
-    "rev": "154f2d9382d1749fb67b2178a0c1ed5686229d13",
-    "narHash": "sha256-r5dJXALyUcjlQjprNXD/V3YFfDKBIUXehL8DgWg2Xk0=",
-    "lastModified": 1796782389,
+    "rev": "b5d28681bdf1f080d5da2d5186425f2ee26502c3",
+    "narHash": "sha256-KY1ilKrYf33pOm4GTZJryA6lRYY60lWO8QRIiz3lTQA=",
+    "lastModified": 1796933437,
     "public": true
   },
   "dank-material-shell": {
     "type": "github",
     "owner": "duxlabs-dev",
     "repo": "dux-shell",
-    "rev": "283fad488170e01d8eabf07133eed9677c1f3bda",
-    "narHash": "sha256-qy6v4MCe+y/XDmd70EU4hMavBaBc+ZlOjo6ofn6MMAY=",
-    "lastModified": 1796839889,
+    "rev": "e473533e8ac2c10780fd5e1397745d90ef22d3b4",
+    "narHash": "sha256-ajZuoURWW0TyN51pDRn/3OxTndDhzTY9Jeky6GPNJIM=",
+    "lastModified": 1796960635,
     "public": true
   },
   "default": {
@@ -75,18 +75,18 @@
     "type": "github",
     "owner": "denful",
     "repo": "den",
-    "rev": "69269f94b2c9fabb1bb5ffefe9bbd3443a2a86b3",
-    "narHash": "sha256-vht4rYaZglXIQoZeKWKlbLVju+ZpKL0vhCk1D0ZXZWA=",
-    "lastModified": 1796863620,
+    "rev": "5a67e48a6b7460ef27f6afc8cd57035a55ec8ab1",
+    "narHash": "sha256-54qvjZHJ8BigDPp46fptYq1o6zelwOd2k1bHaE501ew=",
+    "lastModified": 1796945209,
     "public": true
   },
   "disko": {
     "type": "github",
     "owner": "nix-community",
     "repo": "disko",
-    "rev": "4c5311618475463ea759d4a6f8db95e135e665e4",
-    "narHash": "sha256-EyuYIgWgkbFl8xgHlIFr/5bZLhodge8AYVWKnc/bGm8=",
-    "lastModified": 1796676218,
+    "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
+    "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+    "lastModified": 1796912355,
     "public": true
   },
   "flake-parts": {
@@ -145,9 +145,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "f46e5c53ed027aa52192272dc151e9666922f3ff",
-    "narHash": "sha256-JjubZlT56sJFzKNVwltl42tHGHgGxnZn20Au5ANEyOY=",
-    "lastModified": 1796842283,
+    "rev": "3c86edb22294daf3848ca9a86b0577276c52abb1",
+    "narHash": "sha256-0ThEGATk7lA6i6XuNk+7shuDdQKscnc73Q73aaS7zh0=",
+    "lastModified": 1796951918,
     "public": true
   },
   "mpc-hub": {
@@ -172,9 +172,9 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixos-hardware",
-    "rev": "1a1580fdca23cb28a98e75784529a189542ab01e",
-    "narHash": "sha256-51FTui4/k5GFl9Zg+sKkLd/wzJeqkpzS8jzzxhT1dms=",
-    "lastModified": 1796859093,
+    "rev": "0837393fc236f9decb96b58db40e637cef852410",
+    "narHash": "sha256-vEeIESsXzY8A7cbv5ZdZ47ManqEcfrxcX6qUUvoxqQU=",
+    "lastModified": 1796906369,
     "public": true
   },
   "nixpkgs": {
@@ -199,9 +199,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "noctalia",
-    "rev": "3de8094d7c4f661f37e621e64280766887f91d39",
-    "narHash": "sha256-RBthKsVMFYaEIMI8bhb+If8xn/yqwkOYuZlzLiy2Dxw=",
-    "lastModified": 1796861576,
+    "rev": "7468f8f8bd0100bb4fcc96c2e5e88923ae36d1b9",
+    "narHash": "sha256-2//aNpI49F9AEmmtsXK4rqXPgpgeGzs6xehC7alk2rY=",
+    "lastModified": 1796896929,
     "public": true
   },
   "omarchy-quattro": {
@@ -289,9 +289,9 @@
     "type": "github",
     "owner": "youwen5",
     "repo": "zen-browser-flake",
-    "rev": "93016ca038d9ff498bb91bea4eb4325dd595b974",
-    "narHash": "sha256-G2gttQRZUK4T3C/25BCwo/Iu11OWDW0SKyQqr8CyLvQ=",
-    "lastModified": 1796475295,
+    "rev": "a2f628a11f83d9d05c90164a52470e558a826d69",
+    "narHash": "sha256-HIxUyCc/aEilaJenbbC5263uWJMcz1nsQJKFi2VQD0E=",
+    "lastModified": 1796929933,
     "public": true
   }
 }
