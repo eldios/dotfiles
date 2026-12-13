@@ -2,16 +2,16 @@ final: _prev: let
   # Google Antigravity CLI (prebuilt, unfree), bumped by
   # scripts/update-versions.sh antigravity.
   # Releases: https://github.com/google-antigravity/antigravity-cli/releases
-  version = "1.5.29";
+  version = "1.5.30";
   baseUrl = "https://github.com/google-antigravity/antigravity-cli/releases/download/${version}";
   sources = {
     x86_64-linux = {
       url = "${baseUrl}/agy_cli_linux_x64.tar.gz";
-      hash = "sha256-YXq1O+jHetbElsqdPRCPVpYSuCeF1jnGnEWwB1smNVU=";
+      hash = "sha256-cW9K88cUkstrQqcbzjnM5/hhwwH2kZulNIwpWtsDYGA=";
     };
     aarch64-linux = {
       url = "${baseUrl}/agy_cli_linux_arm64.tar.gz";
-      hash = "sha256-uWabcndeD+YErnE4mytP00v0oNyO1O2ueAY0mmd6aiA=";
+      hash = "sha256-fgPNW6eW5O4slh4whaH+ZWHnu1VOXyf0x1NRccM+0ZI=";
     };
   };
   source =
