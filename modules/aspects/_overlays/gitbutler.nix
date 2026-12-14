@@ -7,6 +7,9 @@
 final: _prev: let
   version = "0.23.5";
   src = final.unstable.fetchFromGitHub {
+    # The version in the name gives every release its own store path, so a
+    # stale hash fails instead of reusing the previous source.
+    name = "gitbutler-${version}-source";
     owner = "gitbutlerapp";
     repo = "gitbutler";
     tag = "release/${version}";

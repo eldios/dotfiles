@@ -23,6 +23,9 @@ in {
     inherit version;
 
     src = final.fetchurl {
+      # The version in the name gives every release its own store path, so a
+      # stale hash fails instead of reusing the previous tarball.
+      name = "antigravity-cli-${version}.tar.gz";
       inherit (source) url hash;
     };
 

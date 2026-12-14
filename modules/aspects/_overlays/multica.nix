@@ -1,30 +1,32 @@
 # Overlay: Multica (agent board and runtime daemon) and the Pi coding agent
 #
 # The upstream flake (github:numtide/llm-agents.nix) packages the multica CLI,
-# the desktop app and pi, but no overlay. The CLI is pinned here to the
-# release the self-hosted server runs, ahead of the flake's version, because
-# the daemon and the server share one protocol.
+# the desktop app and pi, but no overlay. The CLI is pinned here to the latest
+# upstream release, ahead of the flake's version.
 #
-# Bumped by scripts/update-versions.sh multica, which reads the release from
-# the server itself; the nightly prebuild runs it.
+# Bumped by scripts/update-versions.sh multica; the nightly prebuild runs it.
 # Releases: https://github.com/multica-ai/multica/releases
 {llm-agents-nix, ...}: final: _prev: let
   upstream = llm-agents-nix.packages.${final.stdenv.hostPlatform.system};
+  version = "0.15.1";
 in {
   multica = upstream.multica.overrideAttrs (old: {
-    version = "0.14.1";
+    inherit version;
     src = final.fetchFromGitHub {
+      # The version in the name gives every release its own store path, so a
+      # stale hash fails instead of reusing the previous source.
+      name = "multica-${version}-source";
       owner = "multica-ai";
       repo = "multica";
-      tag = "v0.14.1";
-      hash = "sha256-VT3JUI4U9C9zWJhDFGU62n/lo6bSjckiB2CdOG6f430=";
+      tag = "v${version}";
+      hash = "sha256-ZDgq1W1IneEHQpVHukIk4s1eBzf4lAbTGNjvCTupl+8=";
     };
     vendorHash = "sha256-W3bHgeD4Q1p5X7XZmOAq4FyrtJF3684EmJV9ZaFnZxE=";
   });
   # Built from the multica release above, so its pnpm dependencies follow it.
   multica-desktop = (upstream.multica-desktop.override {inherit (final) multica;}).overrideAttrs (old: {
     pnpmDeps = old.pnpmDeps.overrideAttrs {
-      outputHash = "sha256-hrR2pwGU8HJRFsK6ZujKj8LaBVLjMz6qbe8DAzA4jFc=";
+      outputHash = "sha256-xr1Xx25c1JuDBIs0x/DwgVwpZiS2ok0JGXJnkVoTmg0=";
     };
     # The wrapper starts Electron on the bundle, so app.isPackaged is false and
     # the app would run in dev mode: localhost:8080, ignoring desktop.json.

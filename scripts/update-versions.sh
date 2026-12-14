@@ -11,10 +11,6 @@
 # --nightly also builds every updated package; a package whose update or
 # build fails gets its previous pins back and the run goes on with the next
 # one, exiting 1 at the end. The nightly prebuild runs it.
-#
-# multica follows the release the self-hosted server runs (MULTICA_SERVER,
-# its /health commit matched to an upstream tag), not GitHub's latest: the
-# daemon and the server share one protocol.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -59,17 +55,6 @@ gh_latest_release() { # repo -> tag_name
 gh_latest_tag() { # repo [prefix-filter] -> first matching tag
   gh_api "repos/$1/tags?per_page=10" \
     | jq -r --arg p "${2:-}" '[.[].name | select(startswith($p))][0]'
-}
-
-server_release() { # -> multica tag whose commit the server reports
-  local commit tag
-  [[ -n ${MULTICA_SERVER:-} ]] || { log "MULTICA_SERVER is not set" >&2; return 1; }
-  commit=$(curl -sf --max-time 30 "$MULTICA_SERVER/health" | jq -r '.commit // empty')
-  [[ $commit =~ ^[0-9a-f]{40}$ ]] || { log "no commit from $MULTICA_SERVER/health" >&2; return 1; }
-  tag=$(gh_api "repos/multica-ai/multica/tags?per_page=100" \
-    | jq -r --arg c "$commit" '[.[] | select(.commit.sha == $c) | .name][0] // empty')
-  [[ -n $tag ]] || { log "server commit $commit is no release tag" >&2; return 1; }
-  echo "$tag"
 }
 
 prefetch_url() { nix store prefetch-file --json "$1" | jq -r .hash; }
@@ -151,13 +136,12 @@ update_multica() {
   PKG=multica f=modules/aspects/_overlays/multica.nix
   local cur tag ver hashes new
   cur=$(file_version "$f")
-  tag=$(server_release)
+  tag=$(gh_latest_release multica-ai/multica)
   ver="${tag#v}"
   report "$cur" "$ver" || return 0
   # hash order in the file: src, vendorHash
   mapfile -t hashes < <(grep -oP '(hash|vendorHash) = "\Ksha256-[^"]+' "$f")
   replace "$f" "version = \"$cur\";" "version = \"$ver\";"
-  replace "$f" "tag = \"v$cur\";" "tag = \"v$ver\";"
   new=$(prefetch_github "multica-ai/multica/$tag")
   replace "$f" "${hashes[0]}" "$new"
   log "src ok, resolving vendorHash"
