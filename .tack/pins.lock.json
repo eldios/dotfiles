@@ -31,9 +31,9 @@
     "type": "github",
     "owner": "caelestia-dots",
     "repo": "shell",
-    "rev": "acd4024b294ddf32e7c9d9dfc965180ca50a3d7a",
-    "narHash": "sha256-sgIt8+P5IFm7Mh0svt8NOARjM7JPfyTHJTinyQiyCbk=",
-    "lastModified": 1797077465,
+    "rev": "18e5e002c5504e32842fa5d7e0af997f24a8779e",
+    "narHash": "sha256-amlvxaEez7EHZROhmpLgtBnoaDf2RJuhLMECHDmZEFU=",
+    "lastModified": 1797184329,
     "public": true
   },
   "claude-code-overlay": {
@@ -58,9 +58,9 @@
     "type": "github",
     "owner": "duxlabs-dev",
     "repo": "dux-shell",
-    "rev": "681062b7caf23c3f583a537860bca787cf68ef7c",
-    "narHash": "sha256-lJfwAf7sVEg29XNrZC1GVVT7iBc6mfPGKNdjc3arQZo=",
-    "lastModified": 1797129824,
+    "rev": "7c1023d12d227bc213dc12272a95a7dd8979cb24",
+    "narHash": "sha256-WGX3ma5cqgGCz9SsnvkAekNAQyOTGR6Sq0y5wIKyFKQ=",
+    "lastModified": 1797187148,
     "public": true
   },
   "default": {
@@ -75,9 +75,9 @@
     "type": "github",
     "owner": "denful",
     "repo": "den",
-    "rev": "4b2873aea8d4fa141875275ebb718f1d9bfc9db7",
-    "narHash": "sha256-FBbSyovfK502dhMopVKuovVvBzrIdXjMExUtYCHjHN4=",
-    "lastModified": 1797034645,
+    "rev": "485e2e42f639b2709db8ff05b7655ff686708afa",
+    "narHash": "sha256-biIUmg5CNegGSgxAizJrw/cfAP6ga3ncNAhWIxhCT7I=",
+    "lastModified": 1797216850,
     "public": true
   },
   "disko": {
@@ -145,9 +145,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "428ae45b531853753cd09de94523b0691feec3c3",
-    "narHash": "sha256-ucsVAaU3NytWxd2iTk/WYncsn2NLQMFoiaRHExBxpfg=",
-    "lastModified": 1797129247,
+    "rev": "74eb504725e496cc94f6b8d9092ec09bda4a009e",
+    "narHash": "sha256-UImoV5FV4aukterQMq4jKYE2kC90qw8UqGq39qScArc=",
+    "lastModified": 1797151152,
     "public": true
   },
   "mpc-hub": {
@@ -199,9 +199,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "noctalia",
-    "rev": "e5c771ee5f3956628a093ed2b9e2f89224aded33",
-    "narHash": "sha256-07RDExM3aHvgAWtB2RpDlF6FfJSfEPXpSskfmct363E=",
-    "lastModified": 1797024899,
+    "rev": "a7117a5f49069c0f539a000b96eadbd76d655309",
+    "narHash": "sha256-uu5kOpVL/OS31vIzvd5wbDvdzJjIDEBEzEYIvxVEez4=",
+    "lastModified": 1797210107,
     "public": true
   },
   "omarchy-quattro": {
