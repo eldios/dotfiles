@@ -35,6 +35,24 @@ _final: prev: {
   # syncthingtray 2.1.7 fails ConnectionTests::testConnection at build time
   # on nixos-26.11 (NixOS/nixpkgs#599673). Drop once nixpkgs builds it again.
   syncthingtray = prev.syncthingtray.overrideAttrs {doCheck = false;};
+
+  # qtutilities 6.24.0 on nixos-26.11 fetches a GitHub commit diff under a
+  # hash that no longer matches what GitHub serves, so syncthingtray cannot
+  # build. release-26.11 already carries the right hash; the entry rewrites
+  # only the stale one, so it stops applying once the channel has it and can
+  # then be dropped.
+  qt6Packages = prev.qt6Packages.overrideScope (_: qprev: {
+    qtutilities = qprev.qtutilities.overrideAttrs (old: {
+      patches =
+        map (
+          p:
+            if (p.outputHash or null) == "sha256-w4fD73eiDZMy2iZtDykAAdI0GT4/9PptCxbiQPX5ZP4="
+            then p.overrideAttrs {outputHash = "sha256-Sk1ecwlQ69jtEO1rU3oUD9qK2YQ/rPCKzpUg7iROrsk=";}
+            else p
+        )
+        (old.patches or []);
+    });
+  });
 }
 # vim: set ts=2 sw=2 et ai list nu
 
