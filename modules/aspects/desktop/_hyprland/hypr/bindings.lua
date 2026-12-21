@@ -21,7 +21,7 @@ o.bind("SUPER + CTRL + Q", "Lock screen", "hyprlock")
 -- WM launchers
 o.bind("SUPER + D", "App menu", ask .. "launcher")
 o.bind("SUPER + SHIFT + D", "Run command", ask .. "run")
-o.bind("SUPER + F", "Files", "kitty -e yazi")
+o.bind("SUPER + F", "Files", "luciole")
 o.bind("SUPER + E", "Emoji / symbols", ask .. "emoji")
 o.bind("SUPER + W", "Window menu", ask .. "menu")
 o.bind("SUPER + M", "Main menu", ask .. "menu")
