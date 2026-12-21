@@ -102,6 +102,7 @@
         # File Management
         filezilla # FTP/SFTP file transfer client
         pcmanfm # lightweight file manager
+        unstable.luciole # Wayland file manager, the default for folders
 
         # Remote Access
         freerdp # Remote Desktop Protocol client
@@ -199,7 +200,6 @@
 
         # Dev Tools
         dbeaver-bin # database management GUI
-        vscode # Visual Studio Code editor
         # Desktop Customization
         anytype # knowledge management and wiki tool
         variety # automatic wallpaper changer

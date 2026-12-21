@@ -47,6 +47,29 @@
     ];
   };
 
+  # System-wide default handlers (/etc/xdg/mimeapps.list). An entry in
+  # ~/.config/mimeapps.list still wins, so apps keep registering their own URL
+  # schemes there. Without a default, xdg-open takes whichever installed app
+  # claims the type, and GUI editors claim both text/plain and inode/directory.
+  xdg.mime.defaultApplications = let
+    fileManager = "dev.noctalia.luciole.desktop";
+    editor = "org.neovim.nvim.desktop";
+  in {
+    "inode/directory" = fileManager;
+    "text/*" = editor;
+    "application/json" = editor;
+    "application/toml" = editor;
+    "application/xml" = editor;
+    "application/yaml" = editor;
+    "application/x-zerosize" = editor;
+  };
+
+  # Terminal for desktop entries with Terminal=true, such as Neovim.
+  xdg.terminal-exec = {
+    enable = true;
+    settings.default = ["kitty.desktop"];
+  };
+
   # D-Bus for XDG portal
   services.dbus.enable = true;
 
