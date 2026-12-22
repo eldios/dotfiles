@@ -5,7 +5,7 @@
 # Bumped by scripts/update-versions.sh gitbutler.
 # Upstream tags: https://github.com/gitbutlerapp/gitbutler/tags
 final: _prev: let
-  version = "0.23.6";
+  version = "0.23.7";
   src = final.unstable.fetchFromGitHub {
     # The version in the name gives every release its own store path, so a
     # stale hash fails instead of reusing the previous source.
@@ -13,12 +13,12 @@ final: _prev: let
     owner = "gitbutlerapp";
     repo = "gitbutler";
     tag = "release/${version}";
-    hash = "sha256-ZP5M8+2tP+Qo4lVl+dMEQSybMqjZktJtOseYvFsQlE0=";
+    hash = "sha256-2q7OBZmk7/R+uZ96k6PYIn3F1SyzN61D7/6p+LjYFbA=";
   };
   cargoDeps = final.unstable.rustPlatform.fetchCargoVendor {
     inherit src;
     name = "gitbutler-${version}-vendor";
-    hash = "sha256-bsd+gUkZ7CHiBircucTNmPk8wUtVFBNO1jqLtTj6boA=";
+    hash = "sha256-8IJvzWCqHdP1DFCs0Uo5sjSjHn8Nfhd2j91dxcrljNk=";
   };
 in {
   gitbutler = final.unstable.gitbutler.overrideAttrs (_finalAttrs: prev: {

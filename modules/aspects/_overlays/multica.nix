@@ -8,7 +8,7 @@
 # Releases: https://github.com/multica-ai/multica/releases
 {llm-agents-nix, ...}: final: _prev: let
   upstream = llm-agents-nix.packages.${final.stdenv.hostPlatform.system};
-  version = "0.17.0";
+  version = "0.17.1";
 in {
   multica = upstream.multica.overrideAttrs (old: {
     inherit version;
@@ -19,14 +19,14 @@ in {
       owner = "multica-ai";
       repo = "multica";
       tag = "v${version}";
-      hash = "sha256-xMFYGU8K8wB1PqRBOCmQ8f1oJRgRlMo1oRhvYIafLfk=";
+      hash = "sha256-mtd3IbJ1Qk1Fw4nzDX1IfGDHS5p68HaWkQwBgTvi9NM=";
     };
-    vendorHash = "sha256-wO9Oebm5/AFBgtS/W9WnxID+4af+4leQR/lXab92VjE=";
+    vendorHash = "sha256-7odfCNz79cuyYUxumdOWn1+V6MYSlk39ciAtDd3no+g=";
   });
   # Built from the multica release above, so its pnpm dependencies follow it.
   multica-desktop = (upstream.multica-desktop.override {inherit (final) multica;}).overrideAttrs (old: {
     pnpmDeps = old.pnpmDeps.overrideAttrs {
-      outputHash = "sha256-EGUoL8HLok/j3NvIdf1/A77btL7BAZHVdnUWXZ5rWyQ=";
+      outputHash = "sha256-ZZhycpBh7SKXHJs42+htfsuT9ssNqhZ5GRA4NgKb8To=";
     };
     # The wrapper starts Electron on the bundle, so app.isPackaged is false and
     # the app would run in dev mode: localhost:8080, ignoring desktop.json.
