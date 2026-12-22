@@ -17,6 +17,7 @@
     (import ./_overlays/vm-curator.nix {inherit (inputs) vm-curator;})
     (import ./_overlays/gitbutler.nix)
     (import ./_overlays/neovim-wrapper.nix)
+    (import ./_overlays/vorta.nix)
     # Last, so a hotfix wins over anything above.
     (import ./_overlays/tmp-hotfix.nix)
   ];

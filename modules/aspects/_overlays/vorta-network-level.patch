@@ -1,0 +1,856 @@
+diff --git a/src/vorta/assets/UI/networks_page.ui b/src/vorta/assets/UI/networks_page.ui
+index 201a910..a33b57a 100644
+--- a/src/vorta/assets/UI/networks_page.ui
++++ b/src/vorta/assets/UI/networks_page.ui
+@@ -17,7 +17,7 @@
+        <property name="verticalSpacing">
+         <number>12</number>
+        </property>
+-       <item row="1" column="0">
++       <item row="2" column="0">
+         <layout class="QVBoxLayout" name="verticalLayout_8">
+          <property name="spacing">
+           <number>4</number>
+@@ -75,6 +75,40 @@
+          </item>
+         </layout>
+        </item>
++       <item row="1" column="0">
++        <layout class="QHBoxLayout" name="networkLevelLayout">
++         <item>
++          <widget class="QLabel" name="networkLevelLabel">
++           <property name="text">
++            <string>Schedule remote backups when connected to:</string>
++           </property>
++           <property name="buddy">
++            <cstring>networkLevelComboBox</cstring>
++           </property>
++          </widget>
++         </item>
++         <item>
++          <widget class="QComboBox" name="networkLevelComboBox">
++           <property name="toolTip">
++            <string>Backups started manually are not affected. Choose a local network if NetworkManager does not manage your connection.</string>
++           </property>
++          </widget>
++         </item>
++         <item>
++          <spacer name="networkLevelSpacer">
++           <property name="orientation">
++            <enum>Qt::Horizontal</enum>
++           </property>
++           <property name="sizeHint" stdset="0">
++            <size>
++             <width>40</width>
++             <height>20</height>
++            </size>
++           </property>
++          </spacer>
++         </item>
++        </layout>
++       </item>
+        <item row="0" column="0">
+         <widget class="QCheckBox" name="meteredNetworksCheckBox">
+          <property name="text">
+diff --git a/src/vorta/network_status/abc.py b/src/vorta/network_status/abc.py
+index d4e3774..3f1a231 100644
+--- a/src/vorta/network_status/abc.py
++++ b/src/vorta/network_status/abc.py
+@@ -2,11 +2,21 @@
+ 
+ import sys
+ from datetime import datetime
++from enum import IntEnum
+ from typing import NamedTuple
+ 
+ from PyQt6.QtCore import QObject, pyqtSignal
+ 
+ 
++class NetworkLevel(IntEnum):
++    """How far the current connection reaches. Stored in profiles, so existing values must not change."""
++
++    NONE = 0
++    LOCAL = 1  # connected, but without a default route
++    SITE = 2  # default route available
++    GLOBAL = 3  # internet reachable
++
++
+ class NetworkStatusMonitor(QObject):
+     @classmethod
+     def get_network_status_monitor(cls) -> NetworkStatusMonitor:
+@@ -26,7 +36,7 @@ def get_network_status_monitor(cls) -> NetworkStatusMonitor:
+             except (UnsupportedException, DBusException):
+                 return NullNetworkStatusMonitor()
+ 
+-    network_status_changed = pyqtSignal(bool, name="networkStatusChanged")
++    network_status_changed = pyqtSignal(int, name="networkStatusChanged")
+ 
+     def __init__(self, parent: QObject | None = None) -> None:
+         super().__init__(parent)
+@@ -35,10 +45,10 @@ def is_network_status_available(self) -> bool:
+         """Is the network status really available, and not just a dummy implementation?"""
+         return type(self) is not NetworkStatusMonitor
+ 
+-    def is_network_active(self) -> bool:
+-        """Is there an active network connection.
++    def get_network_level(self) -> NetworkLevel:
++        """Get how far the current connection reaches.
+ 
+-        True signals that the network is up. The internet may still not be reachable though.
++        Implementations that can't tell return `NetworkLevel.GLOBAL`, so they never hold back a backup.
+         """
+         raise NotImplementedError()
+ 
+@@ -66,8 +76,8 @@ class NullNetworkStatusMonitor(NetworkStatusMonitor):
+     def __init__(self) -> None:
+         super().__init__()
+ 
+-    def is_network_active(self) -> bool:
+-        return True
++    def get_network_level(self) -> NetworkLevel:
++        return NetworkLevel.GLOBAL
+ 
+     def is_network_status_available(self) -> bool:
+         return False
+diff --git a/src/vorta/network_status/darwin.py b/src/vorta/network_status/darwin.py
+index f251ed6..874bedb 100644
+--- a/src/vorta/network_status/darwin.py
++++ b/src/vorta/network_status/darwin.py
+@@ -7,7 +7,7 @@
+ from CoreWLAN import CWInterface, CWNetwork, CWWiFiClient
+ 
+ from vorta.log import logger
+-from vorta.network_status.abc import NetworkStatusMonitor, SystemWifiInfo
++from vorta.network_status.abc import NetworkLevel, NetworkStatusMonitor, SystemWifiInfo
+ 
+ 
+ class DarwinNetworkStatus(NetworkStatusMonitor):
+@@ -30,9 +30,9 @@ def is_network_metered(self) -> bool:
+ 
+         return is_ios_hotspot or any(is_network_metered_with_android(d) for d in get_network_devices())
+ 
+-    def is_network_active(self) -> bool:
++    def get_network_level(self) -> NetworkLevel:
+         # Not yet implemented
+-        return True
++        return NetworkLevel.GLOBAL
+ 
+     def get_current_wifi(self) -> str | None:
+         """
+diff --git a/src/vorta/network_status/network_manager.py b/src/vorta/network_status/network_manager.py
+index 1d68fd7..d8eb53c 100644
+--- a/src/vorta/network_status/network_manager.py
++++ b/src/vorta/network_status/network_manager.py
+@@ -9,7 +9,7 @@
+ from PyQt6 import QtDBus
+ from PyQt6.QtCore import QObject, QVersionNumber, pyqtSignal, pyqtSlot
+ 
+-from vorta.network_status.abc import NetworkStatusMonitor, SystemWifiInfo
++from vorta.network_status.abc import NetworkLevel, NetworkStatusMonitor, SystemWifiInfo
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -30,12 +30,12 @@ def is_network_metered(self) -> bool:
+             logger.exception("Failed to check if network is metered, assuming it isn't")
+             return False
+ 
+-    def is_network_active(self) -> bool:
++    def get_network_level(self) -> NetworkLevel:
+         try:
+-            return self._nm.is_network_connected()
++            return _get_network_level(self._nm.get_network_state())
+         except DBusException:
+             logger.exception("Failed to check connectivity state. Assuming connected")
+-            return True
++            return NetworkLevel.GLOBAL
+ 
+     def get_current_wifi(self) -> str | None:
+         # Check all active connections for WiFi, not just the primary one.
+@@ -121,7 +121,7 @@ class NetworkManagerDBusAdapter(QObject):
+     # i.e. immediately asking for current connectivity can return the old value
+     SIGNAL_NAME = 'StateChanged'
+ 
+-    network_status_changed = pyqtSignal(bool, name="networkStatusChanged")
++    network_status_changed = pyqtSignal(int, name="networkStatusChanged")
+ 
+     def __init__(self, parent: QObject | None, bus: QtDBus.QDBusConnection) -> None:
+         super().__init__(parent)
+@@ -145,7 +145,7 @@ def get_system_nm_adapter(cls) -> NetworkManagerDBusAdapter:
+     def networkStateChanged(self, state: int) -> None:
+         logger.debug(f'network state changed: {state}')
+         # https://www.networkmanager.dev/docs/api/latest/nm-dbus-types.html#NMState
+-        self.network_status_changed.emit(_is_network_connected(NMState(state)))
++        self.network_status_changed.emit(_get_network_level(NMState(state)))
+ 
+     def isValid(self) -> bool:
+         if not self._nm.isValid():
+@@ -159,9 +159,6 @@ def isValid(self) -> bool:
+             return False
+         return True
+ 
+-    def is_network_connected(self) -> bool:
+-        return _is_network_connected(self.get_network_state())
+-
+     def get_network_state(self) -> NMState:
+         return NMState(read_dbus_property(self._nm, 'State'))
+ 
+@@ -197,14 +194,12 @@ def _get_iface(self, path: str, interface: str) -> QtDBus.QDBusInterface:
+         return QtDBus.QDBusInterface(self.BUS_NAME, path, interface, self._bus)
+ 
+ 
+-def _is_network_connected(state: NMState) -> bool:
+-    # We treat site and global as connected because having a default route means you
+-    # can reach something. This might need to include LOCAL eventually depending on use
+-    # cases
+-    return state in (
+-        NMState.NM_STATE_CONNECTED_SITE,
+-        NMState.NM_STATE_CONNECTED_GLOBAL,
+-    )
++def _get_network_level(state: NMState) -> NetworkLevel:
++    return {
++        NMState.NM_STATE_CONNECTED_LOCAL: NetworkLevel.LOCAL,
++        NMState.NM_STATE_CONNECTED_SITE: NetworkLevel.SITE,
++        NMState.NM_STATE_CONNECTED_GLOBAL: NetworkLevel.GLOBAL,
++    }.get(state, NetworkLevel.NONE)
+ 
+ 
+ def read_dbus_property(obj: QtDBus.QDBusInterface, property: str) -> Any:
+diff --git a/src/vorta/profile_export.py b/src/vorta/profile_export.py
+index f70d03f..790083a 100644
+--- a/src/vorta/profile_export.py
++++ b/src/vorta/profile_export.py
+@@ -54,6 +54,9 @@ def repo_password(self, password):
+     @classmethod
+     def from_db(cls, profile, store_password=True, include_settings=True):
+         profile_dict = model_to_dict(profile, exclude=[RepoModel.id])  # Have to retain profile ID
++        if profile.required_network_level is None:
++            # Releases without this field refuse profiles that contain it
++            del profile_dict['required_network_level']
+ 
+         keyring = VortaKeyring.get_keyring()
+         if store_password:
+@@ -155,6 +158,9 @@ def to_db(self, overwrite_profile=False, overwrite_settings=True):
+         if 'ExclusionModel' in self._profile_dict:
+             del self._profile_dict['ExclusionModel']
+ 
++        # Reset the field when overwriting a profile with an export that leaves it out
++        self._profile_dict.setdefault('required_network_level', None)
++
+         # dict to profile
+         new_profile = dict_to_model(BackupProfileModel, self._profile_dict)
+         if overwrite_profile and existing_profile:
+diff --git a/src/vorta/scheduler.py b/src/vorta/scheduler.py
+index c8afe60..f65fcd2 100644
+--- a/src/vorta/scheduler.py
++++ b/src/vorta/scheduler.py
+@@ -21,6 +21,7 @@
+ from vorta.borg.list_repo import BorgListRepoJob
+ from vorta.borg.prune import BorgPruneJob
+ from vorta.i18n import translate
++from vorta.network_status.abc import NetworkLevel
+ from vorta.notifications import VortaNotifications
+ from vorta.store.models import BackupProfileModel, EventLogModel, JobModel, SchedulerPauseModel
+ from vorta.utils import borg_compat, get_network_status_monitor
+@@ -105,7 +106,7 @@ def __init__(self) -> None:
+         # Connect to network manager to monitor net status
+         self.net_status = get_network_status_monitor()
+         self.net_status.network_status_changed.connect(self.networkStatusChanged)
+-        self._net_up = self.net_status.is_network_active()
++        self._net_level = self.net_status.get_network_level()
+ 
+         # connect to `systemd-logind` to receive sleep/resume events
+         # The signal `PrepareForSleep` will be emitted before and after hibernation.
+@@ -149,17 +150,26 @@ def checkForResume(self) -> None:
+     def _handle_resume(self) -> None:
+         self._last_wake_check = dt.now()
+         # Defensively refetch in case the network status didn't arrive
+-        self._net_up = self.net_status.is_network_active()
++        self._net_level = self.net_status.get_network_level()
+         self.reload_all_timers()
+ 
+-    @QtCore.pyqtSlot(bool)
+-    def networkStatusChanged(self, up: bool):
+-        reload = self._net_up != up
+-        self._net_up = up
+-        logger.debug(f"network status up={up}")
+-        if reload:
+-            logger.info("updating schedule due to network status change")
+-            self.reload_all_timers()
++    @QtCore.pyqtSlot(int)
++    def networkStatusChanged(self, level: int) -> None:
++        previous_level = self._net_level
++        self._net_level = NetworkLevel(level)
++        logger.debug("network level=%s", self._net_level.name)
++
++        for profile in BackupProfileModel.select():
++            # Reloading retries missed backups, so leave out profiles the change makes no difference to
++            required_level = profile.get_required_network_level()
++            if (previous_level >= required_level) != (self._net_level >= required_level):
++                logger.info("updating schedule for %s due to network status change", profile.id)
++                self.reload_timer(profile)
++
++    def _has_required_network(self, profile: BackupProfileModel) -> bool:
++        """Whether the network allows scheduled backups of the profile."""
++        needs_network = profile.repo is not None and profile.repo.is_remote_repo()
++        return not needs_network or self._net_level >= profile.get_required_network_level()
+ 
+     def tr(self, *args: Any, **kwargs: Any) -> str:
+         scope = self.__class__.__name__
+@@ -422,10 +432,9 @@ def set_timer_for_profile(self, profile_id: int) -> None:
+ 
+             logger.debug('Last run time: %s', last_time)
+ 
+-            needs_network = profile.repo is not None and profile.repo.is_remote_repo()
+             # handle missing of a scheduled time
+             if next_time <= dt.now():
+-                if profile.schedule_make_up_missed and (self._net_up or not needs_network):
++                if profile.schedule_make_up_missed and self._has_required_network(profile):
+                     self.lock.release()
+                     try:
+                         logger.debug(
+@@ -438,7 +447,7 @@ def set_timer_for_profile(self, profile_id: int) -> None:
+                         self.lock.acquire()  # with-statement will try to release
+ 
+                     return  # create_backup will lead to a call to this method
+-                elif profile.schedule_make_up_missed and not self._net_up and needs_network:
++                elif profile.schedule_make_up_missed:
+                     logger.debug('Skipping catchup %s (%s), the network is not available', profile.name, profile.id)
+                     self._record_skip(
+                         profile,
+@@ -483,15 +492,25 @@ def set_timer_for_profile(self, profile_id: int) -> None:
+     def reload_all_timers(self) -> None:
+         logger.debug('Refreshing all scheduler timers')
+         for profile in BackupProfileModel.select():
+-            # Only set a timer for the profile if the network is actually up
+-            if profile.repo is None:
+-                logger.debug("nothing scheduled for %s because of unset repo", profile.id)
+-            elif not profile.repo.is_remote_repo() or self._net_up:
+-                logger.debug("scheduling %s", profile.id)
+-                self.set_timer_for_profile(profile.id)
+-            else:
+-                logger.debug("Network is down, not scheduling %s", profile.id)
+-                self.remove_job(profile.id)
++            self.reload_timer(profile)
++
++    def reload_timer(self, profile: BackupProfileModel) -> None:
++        """Set the timer of a profile, or remove it while the network it requires is not available."""
++        if profile.repo is None:
++            logger.debug("nothing scheduled for %s because of unset repo", profile.id)
++        elif self._has_required_network(profile):
++            logger.debug("scheduling %s", profile.id)
++            self.set_timer_for_profile(profile.id)
++        else:
++            logger.debug(
++                "Network level is %s, not scheduling %s which requires %s",
++                self._net_level.name,
++                profile.id,
++                profile.get_required_network_level().name,
++            )
++            self.remove_job(profile.id)
++            # Emit signal so that e.g. the GUI can react to the new schedule
++            self.schedule_changed.emit()
+ 
+     def next_job(self) -> str:
+         now = dt.now()
+diff --git a/src/vorta/store/connection.py b/src/vorta/store/connection.py
+index 86c9668..9bca7d6 100644
+--- a/src/vorta/store/connection.py
++++ b/src/vorta/store/connection.py
+@@ -11,7 +11,7 @@
+ from vorta import config
+ from vorta.autostart import open_app_at_startup
+ 
+-from .migrations import run_migrations
++from .migrations import add_unversioned_columns, run_migrations
+ from .models import (
+     DB,
+     ArchiveModel,
+@@ -99,6 +99,7 @@ def init_db(con: pw.SqliteDatabase | None = None) -> None:
+     elif con is not None:
+         backup_current_db(current_schema.version)
+         run_migrations(current_schema, con)
++    add_unversioned_columns()
+ 
+     # Create missing settings and update labels.
+     # Leave only setting values untouched.
+diff --git a/src/vorta/store/migrations.py b/src/vorta/store/migrations.py
+index 9b268b4..f5cc3e1 100644
+--- a/src/vorta/store/migrations.py
++++ b/src/vorta/store/migrations.py
+@@ -270,6 +270,18 @@ def run_migrations(current_schema: SchemaVersion, db_connection: pw.SqliteDataba
+         )
+ 
+ 
++def add_unversioned_columns() -> None:
++    """
++    Add columns that are not part of a schema version.
++
++    They are nullable and SCHEMA_VERSION stays the same, so releases that don't know them can use the database too.
++    """
++    table_name = BackupProfileModel._meta.table_name
++    field = BackupProfileModel.required_network_level
++    if field.column_name not in {column.name for column in DB.get_columns(table_name)}:
++        migrate(SqliteMigrator(DB.obj).add_column(table_name, field.column_name, pw.IntegerField(null=True)))
++
++
+ def _apply_schema_update(current_schema: SchemaVersion, version_after: int, *operations: Operation) -> None:
+     with DB.atomic():
+         migrate(*operations)
+diff --git a/src/vorta/store/models.py b/src/vorta/store/models.py
+index 8d5b5e5..f3c2a69 100644
+--- a/src/vorta/store/models.py
++++ b/src/vorta/store/models.py
+@@ -16,6 +16,7 @@
+ import peewee as pw
+ from playhouse import signals
+ 
++from vorta.network_status.abc import NetworkLevel
+ from vorta.utils import slugify
+ from vorta.views.utils import get_exclusion_presets
+ 
+@@ -116,6 +117,7 @@ class BackupProfileModel(BaseModel):
+     pre_backup_cmd = pw.CharField(default='')
+     post_backup_cmd = pw.CharField(default='')
+     dont_run_on_metered_networks = pw.BooleanField(default=True)
++    required_network_level = pw.IntegerField(null=True)  # a `NetworkLevel`, unset means default
+ 
+     def refresh(self) -> BackupProfileModel:
+         return type(self).get(self._pk_expr())  # type: ignore[attr-defined]
+@@ -123,6 +125,12 @@ def refresh(self) -> BackupProfileModel:
+     def slug(self) -> str:
+         return slugify(self.name)
+ 
++    def get_required_network_level(self) -> NetworkLevel:
++        """Get the network level needed to schedule backups to a remote repo."""
++        if self.required_network_level is None:
++            return NetworkLevel.SITE
++        return NetworkLevel(self.required_network_level)
++
+     def get_combined_exclusion_string(self) -> str:
+         allPresets = get_exclusion_presets()
+         excludes = ""
+diff --git a/src/vorta/views/networks_page.py b/src/vorta/views/networks_page.py
+index 61e91e4..825f725 100644
+--- a/src/vorta/views/networks_page.py
++++ b/src/vorta/views/networks_page.py
+@@ -1,7 +1,8 @@
+ from PyQt6 import uic
+ from PyQt6.QtCore import Qt
+-from PyQt6.QtWidgets import QCheckBox, QLabel, QListWidget, QListWidgetItem, QPushButton
++from PyQt6.QtWidgets import QCheckBox, QComboBox, QLabel, QListWidget, QListWidgetItem, QPushButton
+ 
++from vorta.network_status.abc import NetworkLevel
+ from vorta.store.models import WifiSettingModel
+ from vorta.utils import get_asset, get_sorted_wifis
+ from vorta.views.base_tab import BaseTab
+@@ -17,16 +18,23 @@ def __init__(self, parent=None, profile_provider=None):
+ 
+         self.wifiListLabel: QLabel = self.findChild(QLabel, 'wifiListLabel')
+         self.meteredNetworksCheckBox: QCheckBox = self.findChild(QCheckBox, 'meteredNetworksCheckBox')
++        self.networkLevelComboBox: QComboBox = self.findChild(QComboBox, 'networkLevelComboBox')
+         self.wifiListWidget: QListWidget = self.findChild(QListWidget, 'wifiListWidget')
+         self.selectAllButton: QPushButton = self.findChild(QPushButton, 'selectAllButton')
+         self.selectNoneButton: QPushButton = self.findChild(QPushButton, 'selectNoneButton')
+ 
++        self.networkLevelComboBox.addItem(self.tr('A local network'), NetworkLevel.LOCAL.value)
++        self.networkLevelComboBox.addItem(self.tr('A network with a default route'), NetworkLevel.SITE.value)
++        self.networkLevelComboBox.addItem(self.tr('The internet'), NetworkLevel.GLOBAL.value)
++
+         # Connect signals
+         self.meteredNetworksCheckBox.stateChanged.connect(self.on_metered_networks_state_changed)
++        self.networkLevelComboBox.activated.connect(self.on_network_level_activated)
+         self.wifiListWidget.itemChanged.connect(self.save_wifi_item)
+         self.selectAllButton.clicked.connect(self.select_all_wifi)
+         self.selectNoneButton.clicked.connect(self.select_none_wifi)
+         self.track_profile_change(self.populate_wifi, call_now=True)
++        self.track_profile_change(self.populate_network_level, call_now=True)
+ 
+     def on_metered_networks_state_changed(self, state):
+         profile = self.profile()
+@@ -35,6 +43,14 @@ def on_metered_networks_state_changed(self, state):
+         self.save_profile_attr(attr, new_value)
+         self.meteredNetworksCheckBox.setChecked(False if profile.dont_run_on_metered_networks else True)
+ 
++    def on_network_level_activated(self, _):
++        profile = self.save_profile_attr('required_network_level', self.networkLevelComboBox.currentData())
++        self.app.scheduler.reload_timer(profile)
++
++    def populate_network_level(self):
++        level = self.profile().get_required_network_level()
++        self.networkLevelComboBox.setCurrentIndex(self.networkLevelComboBox.findData(level.value))
++
+     def populate_wifi(self):
+         self.wifiListWidget.clear()
+         profile = self.profile()
+diff --git a/tests/conftest.py b/tests/conftest.py
+index f5bb7a3..cb01151 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -53,12 +53,14 @@ def _mock_system_bus():
+ 
+     # Mock WiFi enumeration to prevent hangs on headless CI (utils.get_sorted_wifis)
+     import vorta.utils
++    from vorta.network_status.abc import NetworkLevel
+ 
+     _original_get_network_status_monitor = vorta.utils.get_network_status_monitor
+ 
+     def _mock_get_network_status_monitor():
+         mock_monitor = Mock()
+         mock_monitor.get_known_wifis.return_value = []
++        mock_monitor.get_network_level.return_value = NetworkLevel.GLOBAL
+         return mock_monitor
+ 
+     vorta.utils.get_network_status_monitor = _mock_get_network_status_monitor
+diff --git a/tests/network_manager/test_network_manager.py b/tests/network_manager/test_network_manager.py
+index 9fcca52..f3a221e 100644
+--- a/tests/network_manager/test_network_manager.py
++++ b/tests/network_manager/test_network_manager.py
+@@ -6,13 +6,14 @@
+ 
+ pytestmark = pytest.mark.skipif(sys.platform != 'linux', reason="Linux only")
+ 
+-from vorta.network_status.abc import SystemWifiInfo  # noqa: E402
++from vorta.network_status.abc import NetworkLevel, NullNetworkStatusMonitor, SystemWifiInfo  # noqa: E402
+ from vorta.network_status.network_manager import (  # noqa: E402
+     ActiveConnectionInfo,
+     DBusException,
+     NetworkManagerDBusAdapter,
+     NetworkManagerMonitor,
+     NMMetered,
++    NMState,
+     decode_ssid,
+ )
+ 
+@@ -49,6 +50,47 @@ def test_is_network_metered(global_metered_status, expected, nm_monitor):
+     assert result == expected
+ 
+ 
++NETWORK_LEVELS = [
++    (NMState.NM_STATE_UNKNOWN, NetworkLevel.NONE),
++    (NMState.NM_STATE_DISABLED, NetworkLevel.NONE),
++    (NMState.NM_STATE_DISCONNECTED, NetworkLevel.NONE),
++    (NMState.NM_STATE_DISCONNECTING, NetworkLevel.NONE),
++    (NMState.NM_STATE_CONNECTING, NetworkLevel.NONE),
++    (NMState.NM_STATE_CONNECTED_LOCAL, NetworkLevel.LOCAL),
++    (NMState.NM_STATE_CONNECTED_SITE, NetworkLevel.SITE),
++    (NMState.NM_STATE_CONNECTED_GLOBAL, NetworkLevel.GLOBAL),
++]
++
++
++@pytest.mark.parametrize('state, expected', NETWORK_LEVELS)
++def test_get_network_level(state, expected, nm_monitor):
++    nm_monitor._nm.get_network_state.return_value = state
++
++    assert nm_monitor.get_network_level() == expected
++
++
++def test_get_network_level_assumes_connected_on_failure(nm_monitor):
++    nm_monitor._nm.get_network_state.side_effect = DBusException("Test")
++
++    assert nm_monitor.get_network_level() == NetworkLevel.GLOBAL
++
++
++@pytest.mark.parametrize('state, expected', NETWORK_LEVELS)
++def test_state_change_emits_network_level(state, expected):
++    adapter = UncallableNetworkManagerDBusAdapter()
++    monitor = NetworkManagerMonitor(nm_adapter=adapter)
++    levels = []
++    monitor.network_status_changed.connect(levels.append)
++
++    adapter.networkStateChanged(state.value)
++
++    assert levels == [expected]
++
++
++def test_null_monitor_never_holds_back_backups():
++    assert NullNetworkStatusMonitor().get_network_level() == NetworkLevel.GLOBAL
++
++
+ @pytest.mark.parametrize(
+     'connection_path, connection_type, type_settings, expected',
+     [
+diff --git a/tests/unit/test_import_export.py b/tests/unit/test_import_export.py
+index f126021..3a37bff 100644
+--- a/tests/unit/test_import_export.py
++++ b/tests/unit/test_import_export.py
+@@ -5,7 +5,8 @@
+ from PyQt6 import QtCore
+ from PyQt6.QtWidgets import QDialogButtonBox, QFileDialog, QMessageBox
+ 
+-from vorta.profile_export import VersionException
++from vorta.network_status.abc import NetworkLevel
++from vorta.profile_export import ProfileExport, VersionException
+ from vorta.store.models import BackupProfileModel, ExclusionModel, SourceFileModel
+ from vorta.views.dialogs.profile.import_window import ImportWindow
+ 
+@@ -162,3 +163,28 @@ def critical(widget, title, message):
+ 
+     assert 'could not be created' in alert_message
+     assert not os.path.isfile(FILE_PATH)
++
++
++def test_network_level_round_trip(qapp):
++    profile = BackupProfileModel.get(name='Default')
++    profile.required_network_level = NetworkLevel.LOCAL
++    profile.save()
++    export = ProfileExport.from_db(profile, store_password=False)
++
++    restored_profile = export.to_db()
++
++    assert restored_profile.id != profile.id
++    assert BackupProfileModel.get_by_id(restored_profile.id).required_network_level == NetworkLevel.LOCAL
++
++
++def test_default_network_level_is_left_out_of_export(qapp):
++    """Releases without the field can only import profiles that don't contain it."""
++    profile = BackupProfileModel.get(name='Default')
++    export = ProfileExport.from_db(profile, store_password=False)
++    assert 'required_network_level' not in export._profile_dict
++
++    profile.required_network_level = NetworkLevel.LOCAL
++    profile.save()
++    export.to_db(overwrite_profile=True)
++
++    assert BackupProfileModel.get(name='Default').required_network_level is None
+diff --git a/tests/unit/test_migrations.py b/tests/unit/test_migrations.py
+new file mode 100644
+index 0000000..0ff23d8
+--- /dev/null
++++ b/tests/unit/test_migrations.py
+@@ -0,0 +1,31 @@
++import vorta.store.connection
++from vorta.network_status.abc import NetworkLevel
++from vorta.store.connection import SCHEMA_VERSION
++from vorta.store.models import DB, BackupProfileModel, SchemaVersion
++
++TABLE = BackupProfileModel._meta.table_name
++COLUMN = 'required_network_level'
++
++
++def column_names():
++    return [column.name for column in DB.get_columns(TABLE)]
++
++
++def test_network_level_column_is_added_once():
++    DB.execute_sql(f'ALTER TABLE {TABLE} DROP COLUMN {COLUMN}')
++    assert COLUMN not in column_names()
++
++    vorta.store.connection.init_db()
++    vorta.store.connection.init_db()
++
++    assert column_names().count(COLUMN) == 1
++    assert SchemaVersion.get(id=1).version == SCHEMA_VERSION
++    assert BackupProfileModel.get(name='Default').get_required_network_level() == NetworkLevel.SITE
++
++
++def test_network_level_survives_init():
++    BackupProfileModel.update(required_network_level=NetworkLevel.LOCAL).execute()
++
++    vorta.store.connection.init_db()
++
++    assert BackupProfileModel.get(name='Default').get_required_network_level() == NetworkLevel.LOCAL
+diff --git a/tests/unit/test_networks_page.py b/tests/unit/test_networks_page.py
+new file mode 100644
+index 0000000..c23f0db
+--- /dev/null
++++ b/tests/unit/test_networks_page.py
+@@ -0,0 +1,36 @@
++import pytest
++
++from vorta.network_status.abc import NetworkLevel
++from vorta.store.models import BackupProfileModel
++
++
++@pytest.fixture
++def page(qapp):
++    return qapp.main_window.scheduleTab.networksPage
++
++
++def test_network_level_defaults_to_default_route(page):
++    assert page.networkLevelComboBox.currentData() == NetworkLevel.SITE
++    assert BackupProfileModel.get(name='Default').required_network_level is None
++
++
++def test_network_level_follows_profile(qapp, page):
++    profile = BackupProfileModel.get(name='Default')
++    profile.required_network_level = NetworkLevel.LOCAL
++    profile.save()
++
++    qapp.profile_changed_event.emit()
++
++    assert page.networkLevelComboBox.currentData() == NetworkLevel.LOCAL
++
++
++def test_selecting_network_level_saves_and_reloads_timer(qapp, page, mocker):
++    reload_timer = mocker.patch.object(qapp.scheduler, 'reload_timer')
++    combo_box = page.networkLevelComboBox
++
++    combo_box.setCurrentIndex(combo_box.findData(NetworkLevel.GLOBAL.value))
++    combo_box.activated.emit(combo_box.currentIndex())
++
++    profile = BackupProfileModel.get(name='Default')
++    assert profile.required_network_level == NetworkLevel.GLOBAL
++    reload_timer.assert_called_once_with(profile)
+diff --git a/tests/unit/test_scheduler.py b/tests/unit/test_scheduler.py
+index 24dd24e..7a985e9 100644
+--- a/tests/unit/test_scheduler.py
++++ b/tests/unit/test_scheduler.py
+@@ -10,6 +10,7 @@
+ 
+ import vorta.borg
+ import vorta.scheduler
++from vorta.network_status.abc import NetworkLevel
+ from vorta.scheduler import ScheduleStatus, ScheduleStatusType, VortaScheduler
+ from vorta.store.models import BackupProfileModel, EventLogModel, JobModel, SchedulerPauseModel
+ 
+@@ -175,7 +176,7 @@ def test_deleting_a_paused_profile_clears_the_pause(qapp, qtbot, mocker):
+ 
+     prepare_mock = mocker.patch('vorta.scheduler.BorgCreateJob.prepare')
+     mocker.patch.object(QMessageBox, 'question', return_value=QMessageBox.StandardButton.Yes)
+-    mocker.patch.object(qapp.scheduler, '_net_up', True)
++    mocker.patch.object(qapp.scheduler, '_net_level', NetworkLevel.GLOBAL)
+     qtbot.mouseClick(main.profileDeleteButton, QtCore.Qt.MouseButton.LeftButton)
+ 
+     # The overdue occurrence must not start a backup on the profile being deleted.
+@@ -582,7 +583,7 @@ def test_create_backup_keeps_the_catchup_trigger(qapp, mocker):
+ def test_set_timer_records_skip_when_network_down_for_catchup(clockmock):
+     """A catch-up run blocked by a down network is recorded as a skipped JobModel row."""
+     scheduler = VortaScheduler()
+-    scheduler._net_up = False
++    scheduler._net_level = NetworkLevel.NONE
+ 
+     time = dt(2020, 5, 6, 4, 30)
+     clockmock.now.return_value = time
+@@ -625,14 +626,14 @@ def test_wall_clock_gap_is_treated_as_a_resume(mocker, clockmock):
+     scheduler = VortaScheduler()
+     reload_all = mocker.patch.object(scheduler, 'reload_all_timers')
+     scheduler.net_status = MagicMock()
+-    scheduler.net_status.is_network_active.return_value = True
+-    scheduler._net_up = False
++    scheduler.net_status.get_network_level.return_value = NetworkLevel.GLOBAL
++    scheduler._net_level = NetworkLevel.NONE
+ 
+     clockmock.now.return_value = dt(2020, 5, 6, 6, 0)
+     scheduler.wake_timer.timeout.emit()
+ 
+     reload_all.assert_called_once()
+-    assert scheduler._net_up is True
++    assert scheduler._net_level == NetworkLevel.GLOBAL
+ 
+ 
+ def test_timely_wake_check_does_not_reschedule(mocker, clockmock):
+@@ -653,9 +654,114 @@ def test_logind_resume_signal_reloads_timers(mocker, clockmock):
+     scheduler = VortaScheduler()
+     reload_all = mocker.patch.object(scheduler, 'reload_all_timers')
+     scheduler.net_status = MagicMock()
++    scheduler.net_status.get_network_level.return_value = NetworkLevel.GLOBAL
+ 
+     scheduler.loginSuspendNotify(True)
+     reload_all.assert_not_called()
+ 
+     scheduler.loginSuspendNotify(False)
+     reload_all.assert_called_once()
++
++
++@pytest.fixture
++def due_later_profile():
++    """A scheduled profile with a remote repo whose next run lies in the future."""
++    profile = BackupProfileModel.get(name=PROFILE_NAME)
++    profile.schedule_mode = INTERVAL_SCHEDULE
++    profile.schedule_interval_unit = 'hours'
++    profile.schedule_interval_count = 3
++    profile.save()
++    EventLogModel.create(subcommand='create', profile=profile.id, returncode=0, category='scheduled')
++    return profile
++
++
++@pytest.mark.parametrize(
++    'required_level, scheduled_from',
++    [
++        (None, NetworkLevel.SITE),
++        (NetworkLevel.LOCAL, NetworkLevel.LOCAL),
++        (NetworkLevel.SITE, NetworkLevel.SITE),
++        (NetworkLevel.GLOBAL, NetworkLevel.GLOBAL),
++    ],
++)
++@pytest.mark.parametrize('level', list(NetworkLevel))
++def test_reload_requires_network_level_of_profile(due_later_profile, required_level, scheduled_from, level):
++    due_later_profile.required_network_level = required_level
++    due_later_profile.save()
++    scheduler = VortaScheduler()
++    scheduler._net_level = level
++
++    scheduler.reload_all_timers()
++
++    expected = ScheduleStatusType.SCHEDULED if level >= scheduled_from else ScheduleStatusType.UNSCHEDULED
++    assert scheduler.next_job_for_profile(due_later_profile.id).type == expected
++
++
++def test_reload_ignores_network_level_for_local_repo(due_later_profile):
++    due_later_profile.repo.url = '/tmp/repo'
++    due_later_profile.repo.save()
++    due_later_profile.required_network_level = NetworkLevel.GLOBAL
++    due_later_profile.save()
++    scheduler = VortaScheduler()
++    scheduler._net_level = NetworkLevel.NONE
++
++    scheduler.reload_all_timers()
++
++    assert scheduler.next_job_for_profile(due_later_profile.id).type == ScheduleStatusType.SCHEDULED
++
++
++@pytest.mark.parametrize('required_level, catches_up', [(None, False), (NetworkLevel.LOCAL, True)])
++def test_catchup_requires_network_level_of_profile(mocker, required_level, catches_up):
++    last_run = dt.now() - td(hours=6)
++    profile = BackupProfileModel.get(name=PROFILE_NAME)
++    profile.schedule_mode = INTERVAL_SCHEDULE
++    profile.schedule_interval_unit = 'hours'
++    profile.schedule_interval_count = 3
++    profile.schedule_make_up_missed = True
++    profile.required_network_level = required_level
++    profile.save()
++    EventLogModel.create(
++        subcommand='create',
++        profile=profile.id,
++        returncode=0,
++        category='scheduled',
++        start_time=last_run,
++        end_time=last_run,
++    )
++    scheduler = VortaScheduler()
++    scheduler._net_level = NetworkLevel.LOCAL
++    create_backup = mocker.patch.object(scheduler, 'create_backup')
++
++    scheduler.set_timer_for_profile(profile.id)
++
++    assert create_backup.called == catches_up
++
++
++def test_network_change_only_reloads_affected_profiles(mocker, due_later_profile):
++    local_profile = BackupProfileModel.create(
++        name='Local network', repo=due_later_profile.repo, required_network_level=NetworkLevel.LOCAL
++    )
++    scheduler = VortaScheduler()
++    scheduler._net_level = NetworkLevel.NONE
++    reload_timer = mocker.patch.object(scheduler, 'reload_timer')
++
++    def reloaded_by(level):
++        reload_timer.reset_mock()
++        scheduler.networkStatusChanged(level)
++        return [call.args[0].id for call in reload_timer.call_args_list]
++
++    assert reloaded_by(NetworkLevel.LOCAL) == [local_profile.id]
++    assert reloaded_by(NetworkLevel.SITE) == [due_later_profile.id]
++    assert reloaded_by(NetworkLevel.GLOBAL) == []
++    assert reloaded_by(NetworkLevel.NONE) == [due_later_profile.id, local_profile.id]
++
++
++def test_network_loss_removes_timer_and_notifies(qtbot, due_later_profile):
++    scheduler = VortaScheduler()
++    scheduler.reload_all_timers()
++    assert scheduler.next_job_for_profile(due_later_profile.id).type == ScheduleStatusType.SCHEDULED
++
++    with qtbot.waitSignal(scheduler.schedule_changed):
++        scheduler.networkStatusChanged(NetworkLevel.LOCAL)
++
++    assert scheduler.next_job_for_profile(due_later_profile.id).type == ScheduleStatusType.UNSCHEDULED
