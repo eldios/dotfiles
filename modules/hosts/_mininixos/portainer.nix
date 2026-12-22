@@ -26,7 +26,7 @@ in {
       # Agents must run the same version, so it moves only by hand together
       # with them. The default pull policy ("missing") never refreshes a
       # moving tag.
-      image = "portainer/portainer-ce:2.45.3";
+      image = "portainer/portainer-ce:2.45.6";
       environmentFiles = [config.sops.templates."portainer.env".path];
       ports = ["9443:9443"];
       volumes = [
