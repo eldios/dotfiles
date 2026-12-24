@@ -31,9 +31,9 @@
     "type": "github",
     "owner": "caelestia-dots",
     "repo": "shell",
-    "rev": "5eed782b5e25a07529d0c4922af6449aac8ab61f",
-    "narHash": "sha256-M5wJQue3sQ7gJh2lSd0nRlwJt27LQnsaTVuBfN3hM8c=",
-    "lastModified": 1797947462,
+    "rev": "6dfba1227ff4fa018c9e45ab60b7d2467c2a4de1",
+    "narHash": "sha256-cR6WnjSEf58YkN/xT3tfjFxn1fwh/Moc04xDMc2SEvk=",
+    "lastModified": 1798036089,
     "public": true
   },
   "claude-code-overlay": {
@@ -58,9 +58,9 @@
     "type": "github",
     "owner": "duxlabs-dev",
     "repo": "dux-shell",
-    "rev": "db6995cd3039c08e53238d3a5cd6e1549c7f44b0",
-    "narHash": "sha256-AG9yw+HhgSRbhnyQHDfxNVoxPNAC4P+E2gH0qppJgm0=",
-    "lastModified": 1797996573,
+    "rev": "27f8c403a7e13238267a941cbebbb41aa3f5f00e",
+    "narHash": "sha256-uQd6wX0zWYUvC7uFkUYAYaCH6YkyY2CoPxMkDRmXrws=",
+    "lastModified": 1798073267,
     "public": true
   },
   "default": {
@@ -145,9 +145,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "a9ce5bcccbe7e932470190ef344b8c954e31ad68",
-    "narHash": "sha256-nBjtRxFPBLTvEZjzn0OJf9hiyYl4+MUai2gRO1JJ65w=",
-    "lastModified": 1798001356,
+    "rev": "28f2804242f1398d03584562510cc6874f93b188",
+    "narHash": "sha256-GbVe1L+kBYQgGomXvZ2tgt9i3SZsPpVt1Yzh1A1Vtxk=",
+    "lastModified": 1798086822,
     "public": true
   },
   "mpc-hub": {
@@ -199,9 +199,9 @@
     "type": "github",
     "owner": "noctalia-dev",
     "repo": "noctalia",
-    "rev": "454e206ebf0303e69e9ad491cd95cf00dbd01055",
-    "narHash": "sha256-tZXP8XZSMiMuZqwcfOG624w2TnzwPvjw+XQy3TlAx2c=",
-    "lastModified": 1797880384,
+    "rev": "4990542c2812b4edc6da6148cc95446eeb444096",
+    "narHash": "sha256-DGA/a9jHyTB1qAedgil4eMT6clkTAQgRlUFwGGxNM2g=",
+    "lastModified": 1798072407,
     "public": true
   },
   "omarchy-quattro": {
