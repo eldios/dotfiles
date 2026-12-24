@@ -43,10 +43,11 @@
       users.groups.i2c.members = ["eldios"];
     };
 
-    # Host-specific Home Manager config for eldios: monitors, video editing, the
-    # Multica daemon.
+    # Host-specific Home Manager config for eldios: autostart, monitors, video
+    # editing, the Multica daemon.
     provides.eldios.homeManager = {
       imports = [
+        ./_lele8845ace/autostart.nix
         ./_lele8845ace/display.nix
         ./_lele8845ace/multica-daemon.nix
         ./_lele8845ace/pkgs.nix

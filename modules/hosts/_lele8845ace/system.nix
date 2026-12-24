@@ -30,6 +30,9 @@
 
     cloudflared.enable = true;
 
+    # On by default with any graphical desktop.
+    speechd.enable = false;
+
     xserver.videoDrivers = ["amdgpu"];
   };
 
