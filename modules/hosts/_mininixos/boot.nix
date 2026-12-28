@@ -23,6 +23,10 @@
       "pcie_aspm=off" # root NVMe (990 PRO) drops off the PCIe bus under ASPM L1, killing the root fs
     ];
 
+    # Valkey and Redis fork to rewrite their files; the default heuristic can
+    # refuse that fork when memory is tight, and the rewrite fails.
+    kernel.sysctl."vm.overcommit_memory" = 1;
+
     initrd = {
       supportedFilesystems = ["btrfs"];
       kernelModules = [
