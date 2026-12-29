@@ -20,8 +20,20 @@ final: _prev: let
     name = "gitbutler-${version}-vendor";
     hash = "sha256-8IJvzWCqHdP1DFCs0Uo5sjSjHn8Nfhd2j91dxcrljNk=";
   };
+
+  # apps/web only accepts Node 24.x and pnpm enforces it against the Node it
+  # runs on, so both the build and pnpm leave the nixpkgs default.
+  nodejs = final.unstable.nodejs_24;
+  base = final.unstable.gitbutler.override {
+    inherit nodejs;
+    pnpm_10 = final.unstable.pnpm_10.override {nodejs-slim = final.unstable.nodejs-slim_24;};
+    # turbo 2.11.14 does not compile with the unstable Rust, which dropped box
+    # patterns; the stable channel builds the same version. Drop this line once
+    # NixOS/nixpkgs#607394 is in nixos-unstable.
+    inherit (final) turbo;
+  };
 in {
-  gitbutler = final.unstable.gitbutler.overrideAttrs (_finalAttrs: prev: {
+  gitbutler = base.overrideAttrs (_finalAttrs: prev: {
     inherit version src cargoDeps;
 
     # prev.pnpmDeps already tracks the new src/version via finalAttrs;
@@ -76,7 +88,7 @@ in {
       ''
         for n in node_modules/.pnpm/node@runtime+*/node_modules/node/bin/node; do
           if [[ -e $n ]]; then
-            ln -sf ${final.unstable.nodejs}/bin/node "$n"
+            ln -sf ${nodejs}/bin/node "$n"
           fi
         done
       ''
