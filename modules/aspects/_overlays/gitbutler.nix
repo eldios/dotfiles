@@ -5,7 +5,7 @@
 # Bumped by scripts/update-versions.sh gitbutler.
 # Upstream tags: https://github.com/gitbutlerapp/gitbutler/tags
 final: _prev: let
-  version = "0.23.7";
+  version = "0.23.8";
   src = final.unstable.fetchFromGitHub {
     # The version in the name gives every release its own store path, so a
     # stale hash fails instead of reusing the previous source.
@@ -13,12 +13,12 @@ final: _prev: let
     owner = "gitbutlerapp";
     repo = "gitbutler";
     tag = "release/${version}";
-    hash = "sha256-2q7OBZmk7/R+uZ96k6PYIn3F1SyzN61D7/6p+LjYFbA=";
+    hash = "sha256-PeoI6FGNqvFTC5b3pklzNG9gvl+hp9lYPfVeeIXrD5U=";
   };
   cargoDeps = final.unstable.rustPlatform.fetchCargoVendor {
     inherit src;
     name = "gitbutler-${version}-vendor";
-    hash = "sha256-8IJvzWCqHdP1DFCs0Uo5sjSjHn8Nfhd2j91dxcrljNk=";
+    hash = "sha256-OcehwfEaYKnFPvSW/WN4BCBsWjdeYw79BG1rEaKEeqI=";
   };
 
   # apps/web only accepts Node 24.x and pnpm enforces it against the Node it
@@ -39,7 +39,7 @@ in {
     # prev.pnpmDeps already tracks the new src/version via finalAttrs;
     # only its fixed-output hash needs refreshing.
     pnpmDeps = prev.pnpmDeps.overrideAttrs {
-      outputHash = "sha256-LpIOKPAF5BigijGrnxlavHb15SlTIyapy/w0xmMXuVU=";
+      outputHash = "sha256-MMZDDjcT8D04jxXhQ7HsI7sQor7vhp4FuJBZ6MRBAs0=";
     };
 
     # The `but` integration tests build git fixtures by running scripts at
