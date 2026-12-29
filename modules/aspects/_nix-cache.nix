@@ -11,6 +11,7 @@
   # Upload locally-built paths to the local ncps cache.
   # Must never exit non-zero: Nix aborts the build when the hook fails.
   # Short connect-timeout keeps offline builds fast.
+  # zstd: the default xz runs on one core and takes over an hour on DaVinci Resolve.
   ncpsUploadHook = pkgs.writeShellScript "ncps-upload" ''
     set -uf
     export IFS=' '
@@ -23,7 +24,7 @@
     ${config.nix.package}/bin/nix \
       --extra-experimental-features nix-command \
       copy --option connect-timeout 2 \
-      --to '${cacheUrl}/upload' $OUT_PATHS || true
+      --to '${cacheUrl}/upload?compression=zstd' $OUT_PATHS || true
   '';
 in {
   # Per-host key used to sign locally-built paths (secret-key-files);
