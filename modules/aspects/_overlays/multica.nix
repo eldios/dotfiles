@@ -8,7 +8,7 @@
 # Releases: https://github.com/multica-ai/multica/releases
 {llm-agents-nix, ...}: final: _prev: let
   upstream = llm-agents-nix.packages.${final.stdenv.hostPlatform.system};
-  version = "0.19.0";
+  version = "0.19.1";
 in {
   multica = upstream.multica.overrideAttrs (old: {
     inherit version;
@@ -19,7 +19,7 @@ in {
       owner = "multica-ai";
       repo = "multica";
       tag = "v${version}";
-      hash = "sha256-2FPmXCCCVBZ7EGV9yTH79dqcnePsSRIf+mAKwL7KKPM=";
+      hash = "sha256-VBSZIr82qASfmbQglDLx7/pkY2R8E0GQwDwE5MgpCYk=";
     };
     vendorHash = "sha256-aVfJq9P4a/RB9dYwT9Wrtc9I1lcDWy+FzjDoa+q7OPg=";
   });
